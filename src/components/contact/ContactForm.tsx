@@ -140,7 +140,7 @@ export default function ContactForm({ defaultType = "" }: { defaultType?: string
           rows={6}
           maxLength={4000}
           className="field-input resize-y"
-          placeholder="What are you making, how much footage is there, and where will it be published?"
+          placeholder="What are you making, do you already have footage (or need a minimal shoot in Pune), and where will it be published?"
           defaultValue={v.message}
         />
         {error("message")}

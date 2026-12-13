@@ -16,14 +16,14 @@ export const seedProfile: Profile = {
   shortName: "Rytora Studio",
   roleTitle: "Video Editors",
   location: "Pune, India · Working worldwide",
-  availability: "Open for projects · Nov – Dec 2026",
+  availability: "Open for projects",
   heroLabel: "Independent video editors / Visual storytellers",
   heroHeadline: "We make every frame matter.",
   heroText:
-    "We create thoughtful, visually engaging films and digital content through editing, storytelling and a strong attention to detail.",
+    "We edit thoughtful, visually engaging films and digital content with strong pacing, sound and story—plus select minimal shoots in Pune when needed.",
   footerBlurb: "A two-person video editing duo cutting films, reels and digital content for creators, brands and businesses.",
   intro:
-    "We are Rishab Jain and Kunal Gophane, a two-person video editing duo working with YouTube creators, brands and agencies.",
+    "We are Rishab Jain and Kunal Gophane, a two-person video editing duo working with YouTube creators, brands and agencies, with selective on-location shoots in Pune.",
   philosophy:
     "Good editing is invisible until you feel it. The cut should serve the story first, and every choice about pace, sound and colour should make that story easier to feel.",
   approach:

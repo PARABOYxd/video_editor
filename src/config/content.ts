@@ -11,7 +11,7 @@ export type ClientLogo = { name: string; logo: string; width: number; height: nu
 export type ConfigTestimonial = { quote: string; name: string; role: string; avatar: string };
 
 /** When site copy last changed (used by the sitemap). TODO: update when you edit page copy. */
-export const CONTENT_UPDATED = "2026-11-22";
+export const CONTENT_UPDATED = "2026-12-13";
 
 /* ---------------------------------------------------------------- homepage */
 
@@ -44,6 +44,11 @@ export const TESTIMONIALS: ConfigTestimonial[] = [
 
 // TODO: confirm each answer. They deliberately promise no numbers: add your real turnaround, rounds and terms.
 export const FAQ = [
+  {
+    question: "Do you shoot videos too, or only edit?",
+    answer:
+      "Editing and post-production are our main focus. We also take select, minimal on-location shoots in and around Pune for creators, founders and brands when you need both capture and editing handled together.",
+  },
   {
     question: "How long does an edit take?",
     // TODO: add your typical turnaround.
@@ -136,7 +141,24 @@ export const SERVICE_EXTRAS: Record<string, ServiceExtra> = {
     category: null,
     inquiryType: "Podcast",
   },
+  "select-shoots-and-edit": {
+    included: ["Minimal on-location shoot (Pune)", "Focused lighting & clean audio", "Full edit, colour & sound", "Platform-ready exports"],
+    startingPrice: null, // TODO
+    turnaround: null, // TODO
+    format: "16:9, 9:16",
+    category: null,
+    inquiryType: "Shoot + Edit (Pune)",
+  },
 };
+
+export const MINIMAL_SHOOT = {
+  eyebrow: "On-location · Pune",
+  title: "Need footage shot too?",
+  description:
+    "Post-production is our main craft—we also take select, minimal shoots in and around Pune for creators, founders and brands when a project needs capture and editing together.",
+  ctaLabel: "Ask about Shoot + Edit",
+  inquiryType: "Shoot + Edit (Pune)",
+} as const;
 
 /** For services added later in the admin. */
 export const DEFAULT_SERVICE: ServiceExtra = {

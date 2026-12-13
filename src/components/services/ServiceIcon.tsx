@@ -1,4 +1,4 @@
-import { Clapperboard, Film, Mic, MonitorPlay, Mountain, Scissors, Shapes, Smartphone, type LucideIcon } from "lucide-react";
+import { Clapperboard, Film, Mic, MonitorPlay, Mountain, Scissors, Shapes, Smartphone, Video, type LucideIcon } from "lucide-react";
 
 // First match wins; a service added in the admin falls back to scissors.
 const ICONS: [RegExp, LucideIcon][] = [
@@ -8,6 +8,7 @@ const ICONS: [RegExp, LucideIcon][] = [
   [/cinematic|travel/, Mountain],
   [/motion/, Shapes],
   [/podcast/, Mic],
+  [/shoot|camera/, Video],
   [/wedding|film/, Film],
 ];
 

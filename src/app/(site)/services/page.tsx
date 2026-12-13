@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
 import ServiceIcon from "@/components/services/ServiceIcon";
+import MinimalShootNote from "@/components/services/MinimalShootNote";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
@@ -16,7 +17,7 @@ export const revalidate = 3600;
 export async function generateMetadata() {
   return pageMetadata({
     title: "Video Editing Services in Pune, India",
-    description: "Video editing services in Pune: YouTube video editing, Instagram Reels, brand film and wedding film editing, cinematic travel videos and podcasts.",
+    description: "Video editing services in Pune: YouTube video editing, Instagram Reels, brand films, motion graphics, podcasts and select on-location shoots.",
     path: "/services",
     og: "services",
   });
@@ -39,7 +40,7 @@ export default async function ServicesPage() {
             title="Editing, from footage to final cut."
             description={
               <>
-                From short-form Reels to YouTube videos and brand films, every project is quoted on its scope: footage, runtime, graphics and colour. See{" "}
+                From short-form Reels to YouTube videos and brand films, editing is our core craft—with select minimal shoots in Pune when needed. See{" "}
                 <Link href="/work" className="tap-target link-u text-ink">
                   our work
                 </Link>{" "}
@@ -114,6 +115,10 @@ export default async function ServicesPage() {
           </li>
         ))}
       </Section>
+
+      <Container className="pt-10">
+        <MinimalShootNote />
+      </Container>
 
       <Section aria-labelledby="compare-title">
         <SectionHeader id="compare-title" eyebrow="Compare" title="Which edit fits?" />

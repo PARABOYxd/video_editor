@@ -9,9 +9,9 @@ export const INQUIRY_TYPES = [
   "Brand film",
   "Commercial",
   "Travel / cinematic",
-  "Wedding film",
   "Motion graphics",
   "Podcast",
+  "Shoot + Edit (Pune)",
   "Something else",
 ] as const;
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Service } from "@/lib/types";
 import { serviceDetails } from "@/lib/service-details";
 import ServiceIcon from "@/components/services/ServiceIcon";
+import MinimalShootNote from "@/components/services/MinimalShootNote";
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
 
@@ -33,6 +34,7 @@ export default function ServicesPreview({ services }: { services: Service[] }) {
           </li>
         ))}
       </ul>
+      <MinimalShootNote className="mt-8" />
     </Section>
   );
 }
