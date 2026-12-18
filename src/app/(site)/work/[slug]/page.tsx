@@ -134,7 +134,7 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
               </>
             ) : (
               <Link href="/services" className="tap-target link-u text-ink">
-                See our video editing services.
+                See all our services.
               </Link>
             )}
           </p>

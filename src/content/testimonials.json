@@ -1,0 +1,26 @@
+{
+  "_readme": "Client quotes on the home page. Only real quotes, with the client's permission. Only entries with \"published\": true appear on the live site, and never one that still contains \"___\". Unpublished entries show in development with a \"Sample\" badge, so you can preview the layout. Quotes published in /admin/testimonials are shown too. Nothing published: the section is hidden.",
+  "items": [
+    {
+      "published": false,
+      "quote": "Sample quote. Replace with what a real client said about working with you: what they needed, what you did and what changed.",
+      "name": "Client name",
+      "role": "Owner, business name, Pune",
+      "photo": ""
+    },
+    {
+      "published": false,
+      "quote": "Sample quote. Short and specific works best: one or two sentences in the client's own words.",
+      "name": "Client name",
+      "role": "Founder, business name",
+      "photo": ""
+    },
+    {
+      "published": false,
+      "quote": "Sample quote. Ask for permission to use their name and business before publishing.",
+      "name": "Client name",
+      "role": "Marketing head, business name",
+      "photo": ""
+    }
+  ]
+}

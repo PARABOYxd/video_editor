@@ -354,15 +354,7 @@ export async function saveProfile(_prev: FormState, fd: FormData): Promise<FormS
       difference: str(fd, "difference").trim(),
       software: lines(str(fd, "software")),
       team,
-      email: str(fd, "email").trim(),
-      phone: str(fd, "phone").trim(),
-      whatsapp: str(fd, "whatsapp").replace(/\D/g, ""),
-      socials: lines(str(fd, "socials"))
-        .map((l) => {
-          const [label, ...rest] = l.split("|");
-          return { label: label.trim(), url: rest.join("|").trim() };
-        })
-        .filter((s) => s.label && /^https?:\/\//.test(s.url)),
+      // Contact details live in src/config/contact.ts; the stored copies are kept as they are.
       showreelUrl,
       showreelCaptions: str(fd, "showreelCaptions").trim(),
       showreelPoster: posterUpload

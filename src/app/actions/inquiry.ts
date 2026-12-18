@@ -31,10 +31,10 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
   try {
     const db = await getDb();
     if (!db) return { status: "error", message: "The form isn't connected yet. Please reach us on WhatsApp or email instead.", values };
-    const { name, email, projectType, budget, deadline, message, reference } = values;
+    const { name, email, phone, projectType, budget, deadline, message, reference } = values;
     await db.query(
-      "insert into inquiries (name, email, project_type, budget, deadline, message, reference_url) values ($1, $2, $3, $4, $5, $6, $7)",
-      [name, email, projectType, budget, deadline, message, reference]
+      "insert into inquiries (name, email, phone, project_type, budget, deadline, message, reference_url) values ($1, $2, $3, $4, $5, $6, $7, $8)",
+      [name, email, phone, projectType, budget, deadline, message, reference]
     );
   } catch (err) {
     console.error("Saving the inquiry failed", err);
@@ -43,5 +43,5 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
 
   after(() => notifyNewInquiry(values).catch((err) => console.error("Inquiry notification failed", err)));
 
-  return { status: "success", message: `Thanks ${values.name.split(" ")[0]}, we've got your brief and will get back to you soon.` };
+  return { status: "success", message: `Thanks ${values.name.split(" ")[0]}. We've got your message and will reply within 24 hours.` };
 }

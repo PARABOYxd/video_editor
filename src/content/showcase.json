@@ -1,0 +1,133 @@
+{
+  "_readme": "Hero stats, hero reel, and the \"Reels & creatives\" section on the home page. Only entries with \"published\": true appear on the live site, and never one that still contains \"___\". Unpublished entries show in development with a \"Sample\" badge, so you can preview the layout. stats: three numbers in the hero (value like \"40+\", label like \"brands served\"); all three must be published or none are shown. heroReel: a short looping video for the hero, muted. Give mp4 (H.264) and/or webm, plus a poster image (first frame, 4:5, 1200x1500). Keep each file under 3 MB. Without a published reel, the hero shows published creatives, then the founders. reels: 9:16 videos (mp4 and/or webm, under 3 MB each) with a 9:16 poster (1080x1920 JPG). creatives: ad creatives and posts, 4:5 images (1080x1350). Put files in public/showcase/. No published reels and creatives: the section is hidden.",
+  "stats": [
+    {
+      "published": false,
+      "value": "___",
+      "label": "brands served"
+    },
+    {
+      "published": false,
+      "value": "___",
+      "label": "Reels made"
+    },
+    {
+      "published": false,
+      "value": "___",
+      "label": "leads generated"
+    }
+  ],
+  "heroReel": {
+    "published": false,
+    "mp4": "",
+    "webm": "/showcase/samples/hero-reel.webm",
+    "poster": "/showcase/samples/hero-reel.jpg",
+    "alt": "Sample montage of reels, ads, websites and branding work"
+  },
+  "reels": [
+    {
+      "published": false,
+      "title": "Drinks-under-₹199 Reel",
+      "client": "Sample café",
+      "industry": "Café · Baner",
+      "mp4": "",
+      "webm": "/showcase/samples/reel-cafe.webm",
+      "poster": "/showcase/samples/reel-cafe.jpg"
+    },
+    {
+      "published": false,
+      "title": "Check-up tips Reel",
+      "client": "Sample dental clinic",
+      "industry": "Healthcare · Kothrud",
+      "mp4": "",
+      "webm": "/showcase/samples/reel-clinic.webm",
+      "poster": "/showcase/samples/reel-clinic.jpg"
+    },
+    {
+      "published": false,
+      "title": "Festive drop launch",
+      "client": "Sample clothing label",
+      "industry": "Fashion · Pune",
+      "mp4": "",
+      "webm": "/showcase/samples/reel-fashion.webm",
+      "poster": "/showcase/samples/reel-fashion.jpg"
+    },
+    {
+      "published": false,
+      "title": "2 BHK walkthrough",
+      "client": "Sample builder",
+      "industry": "Real estate · Wakad",
+      "mp4": "",
+      "webm": "/showcase/samples/reel-property.webm",
+      "poster": "/showcase/samples/reel-property.jpg"
+    },
+    {
+      "published": false,
+      "title": "90-day transformation",
+      "client": "Sample gym",
+      "industry": "Fitness · Hinjewadi",
+      "mp4": "",
+      "webm": "/showcase/samples/reel-gym.webm",
+      "poster": "/showcase/samples/reel-gym.jpg"
+    },
+    {
+      "published": false,
+      "title": "Best-seller unboxing",
+      "client": "Sample D2C brand",
+      "industry": "Home products",
+      "mp4": "",
+      "webm": "/showcase/samples/reel-product.webm",
+      "poster": "/showcase/samples/reel-product.jpg"
+    }
+  ],
+  "creatives": [
+    {
+      "published": false,
+      "title": "Diwali offer post",
+      "client": "Sample sweet shop",
+      "format": "Instagram post",
+      "image": "/showcase/samples/creative-diwali.jpg",
+      "alt": "Sample instagram post for a sweet shop: diwali offer post"
+    },
+    {
+      "published": false,
+      "title": "Free check-up lead ad",
+      "client": "Sample dental clinic",
+      "format": "Meta lead ad",
+      "image": "/showcase/samples/creative-clinic.jpg",
+      "alt": "Sample meta lead ad for a dental clinic: free check-up lead ad"
+    },
+    {
+      "published": false,
+      "title": "Price-list ad",
+      "client": "Sample builder",
+      "format": "Meta ad",
+      "image": "/showcase/samples/creative-realestate.jpg",
+      "alt": "Sample meta ad for a builder: price-list ad"
+    },
+    {
+      "published": false,
+      "title": "Admissions post",
+      "client": "Sample institute",
+      "format": "Instagram post",
+      "image": "/showcase/samples/creative-coaching.jpg",
+      "alt": "Sample instagram post for a institute: admissions post"
+    },
+    {
+      "published": false,
+      "title": "Weekend brunch carousel",
+      "client": "Sample café",
+      "format": "Carousel",
+      "image": "/showcase/samples/creative-cafe.jpg",
+      "alt": "Sample carousel for a café: weekend brunch carousel"
+    },
+    {
+      "published": false,
+      "title": "First-month offer",
+      "client": "Sample gym",
+      "format": "Story ad",
+      "image": "/showcase/samples/creative-gym.jpg",
+      "alt": "Sample story ad for a gym: first-month offer"
+    }
+  ]
+}

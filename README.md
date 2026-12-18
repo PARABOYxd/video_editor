@@ -1,8 +1,10 @@
-# Rishab & Kunal — Video Editor Portfolio
+# Rytora Studio — Digital Agency Website
 
-Personal portfolio for a two-person video editing duo: an editorial, cinematic
-site where the work is the main attraction, with a small admin for managing
-projects, copy and client inquiries.
+Website for Rytora Studio, a digital agency in Pune run by Rishab Jain and
+Kunal Gophane. It covers five service groups (digital marketing, website & IT
+development, branding & creative design, video production, and business &
+technology solutions), with a portfolio and a small admin for managing
+projects, services, copy and client inquiries.
 
 **Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 ·
 Postgres (`postgres`) · Vercel Blob · Zod. No UI or animation library.
@@ -36,15 +38,16 @@ Postgres (`postgres`) · Vercel Blob · Zod. No UI or animation library.
 | `/` | Hero, social proof, showreel, selected work, services, process, testimonials, about, FAQ. Sections with no real data stay hidden |
 | `/work` | Masonry grid with counted category filters (`?category=`, shareable); a "coming soon" card while there are fewer than four projects |
 | `/work/[slug]` | Player, meta row, brief / approach / result, stills with lightbox, related work, previous and next |
-| `/about` | Story, editor profiles, values, tools |
-| `/services` | Included, deliverables, turnaround, price and quote link per service, plus a comparison table |
-| `/contact` | Name, email, type, budget, deadline date, message, reference link, plus direct channels and response time |
+| `/about` | Story, team profiles, values, tools |
+| `/services` | 30 services in five groups (jump links per group). Each card has what's included, deliverables, who it suits, how it works, and a quote link that pre-selects the service on `/contact`. Ends with a package call to action |
+| `/contact` | Name, email, service (grouped list), budget, deadline date, message, reference link, plus direct channels and response time |
 
 - Custom video player for MP4/WebM: play/pause, seek, time, mute, fullscreen,
   keyboard shortcuts, `preload="none"`, one video at a time, pauses when
   scrolled away. YouTube and Vimeo load only after "Play".
 - Contact form with validation, spam honeypot, rate limiting, and loading,
-  success and error states. Inquiries are stored in the database.
+  success and error states. Inquiries are stored in the database and, with
+  `RESEND_API_KEY` set, emailed to you.
 - Testimonials appear only once a genuine one is published or filled in the config.
 - A closing call to action above the footer on every page except `/contact`.
 - Withdrawn project URLs answer `410 Gone` (`src/lib/retired.ts`, `src/proxy.ts`).
@@ -168,7 +171,7 @@ Everything is edited in `/admin`:
 | **Projects** | Title, category, year, optional client, format, short and full description, background, objective, approach, result, role, software, project type, footage source, captions, video link, aspect ratio, duration, thumbnail, poster, gallery stills, SEO title/description, featured, published, order |
 | **Categories** | The filters on `/work` (empty categories show an empty state) |
 | **About & showreel** | Names, portraits, bios, hero copy, philosophy, approach, journey, what's different, software, email, phone, WhatsApp, social links, showreel link and poster |
-| **Services** | Title, short description, what the client receives, what it suits, process |
+| **Services** | Title, short description, what the client receives, what it suits, process. The group a service appears under is set by its title in [`src/config/services.ts`](src/config/services.ts); unknown titles go under "More services" |
 | **Testimonials** | Hidden on the site until one is published. Only add genuine feedback, with permission |
 | **Inquiries** | Every contact form submission, with project type, budget and deadline |
 
@@ -179,7 +182,16 @@ extra testimonials, the process steps, FAQ, service inclusions, prices,
 turnaround, values and response time. Empty values stay off the site and out of
 structured data. Search the file for `TODO`.
 
-To be emailed about new inquiries, implement `src/lib/notify.ts`.
+To be emailed about new inquiries, set `RESEND_API_KEY` (and optionally
+`INQUIRY_NOTIFY_TO` / `INQUIRY_NOTIFY_FROM`), see `.env.example`.
+
+### Moving an existing database to the agency catalogue
+
+On its first start, the app runs a one-time migration (`migrateToAgency` in
+[`src/lib/db.ts`](src/lib/db.ts), recorded in `settings` as
+`migration:agency-services`). It replaces the old video-editing starter
+services and profile copy with the agency versions, but only where they were
+never edited in the admin, and adds any of the 30 services that are missing.
 
 ### Starter content
 
@@ -199,8 +211,8 @@ hidden.
 - Slugs and file names in `src/lib/retired.ts` were withdrawn. They stay off
   the public site and can't be saved again, so don't remove entries from it.
 
-The profile copy is first person plural ("we") because this is a duo. Change
-any of it in **About & showreel**.
+The profile copy is first person plural ("we"). Change any of it in
+**About & showreel**.
 
 ---
 
@@ -282,16 +294,18 @@ src/
     layout/              Header, Footer, ClosingCTA, BackToTop, Logo
     motion/              ScrollReveal, PageTransition, CustomCursor
     seo/                 JsonLd
-    home/                Hero, ReelLightbox, FeaturedWork, ServicesPreview, AboutPreview, Testimonials
-    portfolio/           ProjectCard, ComingSoonCard, ProjectThumbnail, ProjectGrid (filters), ProjectMetadata, RelatedProjects
+    home/                Hero, AmbientVideo, ReelsCreatives, ReelCard, ServicesPreview, Process, Testimonials, QuickEnquiry
+    portfolio/           CaseStudies, ProjectCard, ProjectThumbnail, ProjectGrid (filters), ProjectMetadata, RelatedProjects
     about/               SoftwareList
     contact/             ContactForm, ContactDetails
     ui/                  VideoPlayer, HoverVideo, Img, PlaceholderFrame, Button, Badge, Card, Section
     admin/               ProjectForm, ProfileForm, RowForm, ui
-  config/                content.ts (placeholders), location.ts, theme.ts
+  config/                contact.ts (every contact detail), services.ts (groups, prices), content.ts (FAQ, process, taglines)
+  content/               case-studies, testimonials, clients, showcase (stats, hero reel, Reels, creatives): JSON, `"published": true` to go live
   lib/
     inquiry.ts           contact form rules, shared by browser and server
     service-details.ts   services joined with config/content.ts
+    showcase.ts          reads src/content/*.json; only published entries with no "___" reach production
     notify.ts            TODO: inquiry emails
     retired.ts           withdrawn slugs and files
     db.ts                Postgres in production, PGlite locally; schema, migrations, seeding
@@ -347,16 +361,17 @@ scripts/
 - **YouTube/Vimeo** use their own player controls.
 - **Local uploads** (`public/uploads`) are served by `pnpm dev`; `pnpm start`
   only serves files that existed at build time. Production uses Vercel Blob.
-- There's no email notification for new inquiries yet (`src/lib/notify.ts`); check `/admin/inquiries`.
+- Inquiry emails need a Resend key and a verified sending domain; without them, check `/admin/inquiries`.
 
 ---
 
 ## Before launch checklist
 
-- [ ] Add your own projects (video, thumbnail, case study, project type)
+- [ ] Add your own projects (websites, branding, campaigns and videos, with project type)
 - [ ] Add your showreel link and poster in **About & showreel**
 - [ ] Check email, phone (currently a placeholder), WhatsApp number and social links
 - [ ] Confirm the software list only includes tools you actually use
+- [ ] Set `RESEND_API_KEY` and a verified `INQUIRY_NOTIFY_FROM` to get inquiry emails
 - [ ] Fill the TODOs in `src/config/content.ts` (see `CHECKLIST.md`)
 - [ ] Set `NEXT_PUBLIC_SITE_URL` to the real domain
 - [ ] Use a strong admin password in production (different from your local one)

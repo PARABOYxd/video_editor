@@ -24,8 +24,16 @@ export default async function InquiriesAdmin() {
                   {!q.read && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-accent" aria-label="Unread" />}
                   {q.name}
                 </p>
-                <p className="mt-0.5 text-small">
-                  <a href={`mailto:${q.email}?subject=${encodeURIComponent(`Re: your ${q.projectType} project`)}`} className="link-u">{q.email}</a>
+                <p className="mt-0.5 flex flex-wrap gap-x-4 text-small">
+                  {q.email && (
+                    <a href={`mailto:${q.email}?subject=${encodeURIComponent(`Re: your ${q.projectType} enquiry`)}`} className="link-u">{q.email}</a>
+                  )}
+                  {q.phone && (
+                    <>
+                      <a href={`tel:${q.phone.replace(/[^\d+]/g, "")}`} className="link-u">{q.phone}</a>
+                      <a href={`https://wa.me/${q.phone.replace(/\D/g, "").replace(/^0?(?=[6-9]\d{9}$)/, "91")}`} target="_blank" rel="noopener noreferrer" className="link-u">WhatsApp</a>
+                    </>
+                  )}
                 </p>
               </div>
               <time className="text-label text-secondary" dateTime={q.createdAt}>
@@ -34,7 +42,7 @@ export default async function InquiriesAdmin() {
             </div>
             <p className="mt-3 flex flex-wrap gap-2 text-label">
               <span className="rounded bg-paper px-3 py-1">{q.projectType}</span>
-              <span className="rounded bg-paper px-3 py-1">{q.budget}</span>
+              {q.budget && <span className="rounded bg-paper px-3 py-1">{q.budget}</span>}
               {q.deadline && <span className="rounded bg-paper px-3 py-1">Deadline: {q.deadline}</span>}
             </p>
             {q.reference && (

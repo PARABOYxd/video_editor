@@ -20,10 +20,9 @@ export default function Showreel({ profile }: { profile: Profile }) {
       <SectionHeader
         id="showreel-title"
         tone="dark"
-        eyebrow="Showreel"
         title={
           <>
-            Press play. <em className="t-italic">Sound on.</em>
+            Press play, sound on.
           </>
         }
       />

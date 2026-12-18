@@ -1,44 +1,64 @@
-import type { Profile } from "@/lib/types";
+import { MessageCircle } from "lucide-react";
+import {
+  CONTACT,
+  showPhone,
+  showWhatsApp,
+  telHref,
+  whatsappHref,
+} from "@/config/contact";
 import Button from "@/components/ui/Button";
-import Eyebrow from "@/components/ui/Eyebrow";
 import Section from "@/components/ui/Section";
 
-/** The large band above the footer on every page except /contact. */
-export default function ClosingCTA({ profile }: { profile: Profile }) {
+/** The rust band above the footer on every page except / and /contact (they have their own forms). */
+export default function ClosingCTA() {
+  const whatsapp = whatsappHref();
   return (
-    <Section bleed data-tone="dark" data-closing-cta className="bg-media text-on-dark" aria-labelledby="cta-title">
-      <div data-reveal-group className="grid-12 gap-y-10">
-        <div className="col-span-12 lg:col-span-10">
-          <Eyebrow tone="dark">Your footage, our cut</Eyebrow>
-          <h2 id="cta-title" className="t-display mt-6 max-w-headline">
-            Have a project <em className="t-italic">in mind?</em>
+    <Section
+      bleed
+      data-tone="dark"
+      data-closing-cta
+      className="bg-brand text-on-dark"
+      aria-labelledby="cta-title"
+    >
+      <div data-reveal className="grid-12 items-end gap-y-8">
+        <div className="col-span-12 lg:col-span-7">
+          <h2 id="cta-title" className="t-h1">
+            Tell us about your business
           </h2>
+          <p className="t-lead mt-5 text-on-brand-soft">
+            We&apos;ll reply within 24 hours with ideas and a clear price. No
+            obligation.
+          </p>
         </div>
-        <div className="col-span-12 md:col-span-6 lg:col-span-5">
-          <p className="t-quote">Send a short brief.</p>
-          <p className="t-lead mt-3 text-muted">We&apos;ll come back with questions, a timeline and a quote. Let&apos;s make something worth watching.</p>
-          <div className="mt-8 flex flex-wrap gap-4">
-            <Button href="/contact" variant="light" size="lg" arrow>
-              Start a project
+        <div className="col-span-12 flex flex-col gap-3 sm:flex-row lg:col-span-5 lg:justify-end">
+          <Button href="/contact" variant="light" size="lg" arrow>
+            Get a free quote
+          </Button>
+          {showWhatsApp && (
+            <Button
+              href={whatsapp}
+              {...(whatsapp.startsWith("http") && {
+                target: "_blank",
+                rel: "noopener noreferrer",
+              })}
+              variant="secondary"
+              size="lg"
+              icon={<MessageCircle aria-hidden className="h-5 w-5" />}
+              className="border-on-dark! text-on-dark! hover:bg-on-dark! hover:text-ink!"
+            >
+              WhatsApp us
             </Button>
-          </div>
+          )}
         </div>
-        <ul className="col-span-12 space-y-6 self-end text-body md:col-span-6 md:text-right lg:col-span-5 lg:col-start-8">
-          {profile.email && (
-            <li>
-              <a href={`mailto:${profile.email}`} className="tap-target link-u [overflow-wrap:anywhere]">
-                {profile.email}
-              </a>
-            </li>
-          )}
-          {profile.whatsapp && (
-            <li>
-              <a href={`https://wa.me/${profile.whatsapp}`} target="_blank" rel="noopener noreferrer" className="tap-target link-u">
-                WhatsApp {profile.phone}
-              </a>
-            </li>
-          )}
-        </ul>
+        {showPhone && (
+          <p className="col-span-12 text-body-sm text-on-brand-soft">
+            Or call{" "}
+            <a href={telHref} className="tap-target link-u text-on-dark">
+              {CONTACT.phone}
+            </a>{" "}
+            · {CONTACT.hoursLabel}
+          </p>
+        )}
       </div>
     </Section>
   );

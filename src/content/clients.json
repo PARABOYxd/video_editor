@@ -1,0 +1,35 @@
+{
+  "_readme": "Client logo strip on the home page. Only clients who agreed to be shown. logo is a file in public/logos (SVG or PNG, about 160x48); without one, the name is shown as text. Only entries with \"published\": true appear on the live site, and never one that still contains \"___\". Unpublished entries show in development with a \"Sample\" badge, so you can preview the layout. Nothing published: the strip is hidden.",
+  "items": [
+    {
+      "published": false,
+      "name": "Sample Bakery",
+      "logo": ""
+    },
+    {
+      "published": false,
+      "name": "Sample Dental",
+      "logo": ""
+    },
+    {
+      "published": false,
+      "name": "Sample Label",
+      "logo": ""
+    },
+    {
+      "published": false,
+      "name": "Sample Heights",
+      "logo": ""
+    },
+    {
+      "published": false,
+      "name": "Sample Café",
+      "logo": ""
+    },
+    {
+      "published": false,
+      "name": "Sample Distributors",
+      "logo": ""
+    }
+  ]
+}

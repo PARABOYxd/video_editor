@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PRICE_RANGE } from "@/config/content";
+import { CONTACT, hasRealAddress, hasRealWhatsApp } from "@/config/contact";
 import { LOCATION } from "@/config/location";
 import { env } from "./env";
 import type { Profile, Project, Service } from "./types";
@@ -25,10 +26,12 @@ type PageMeta = {
   type?: "website" | "video.other";
   /** The title already carries the brand, or is too long to: skip the template. */
   absolute?: boolean;
+  /** Keep this page out of search results (e.g. an empty /work). */
+  noindex?: boolean;
 };
 
 /** Unique title, description, canonical and Open Graph / Twitter for one page. */
-export function pageMetadata({ title, description, path, image, og = "home", type = "website", absolute = false }: PageMeta): Metadata {
+export function pageMetadata({ title, description, path, image, og = "home", type = "website", absolute = false, noindex = false }: PageMeta): Metadata {
   const shown = absolute ? title : TITLE_TEMPLATE.replace("%s", title);
   const images = image ? [{ url: absoluteUrl(image), alt: title }] : [{ url: absoluteUrl(`/og/${og}`), ...OG_SIZE, type: "image/png", alt: shown }];
   return {
@@ -38,7 +41,7 @@ export function pageMetadata({ title, description, path, image, og = "home", typ
     // A page's openGraph replaces the layout's, so the site defaults are repeated.
     openGraph: { title: shown, description, url: absoluteUrl(path), type, siteName: SITE_NAME, locale: "en_IN", images },
     twitter: { card: "summary_large_image", title: shown, description, images: images.map(({ url, alt }) => ({ url, alt })) },
-    robots: env.allowIndexing ? undefined : { index: false, follow: false },
+    robots: !env.allowIndexing ? { index: false, follow: false } : noindex ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -60,12 +63,10 @@ export function projectTitle(project: Project): { title: string; absolute: boole
 
   const category = project.categoryName;
   const options = [
-    category && `${name}: ${category} Video Editing`,
-    category && `${name}: ${category} Editing`,
-    category && `${name}: ${category} Edit`,
-    `${name}: Video Editing Project, Pune`,
-    `${name}: Video Editing in Pune`,
-    `${name}: Video Editing`,
+    category && `${name}: ${category} Project, Pune`,
+    category && `${name}: ${category} Project`,
+    `${name}: Project by a Pune Agency`,
+    `${name}: Project, Pune`,
     category && `${name}: ${category}`,
     name,
   ].filter((t): t is string => Boolean(t) && (t as string).length <= room);
@@ -77,8 +78,8 @@ export function projectDescription(project: Project, profile: Profile) {
   if (project.seoDescription) return project.seoDescription;
   let text = (project.summary || project.description || project.title).replace(/\s+/g, " ").trim();
   const additions = [
-    `${project.categoryName ?? "Video"} project in the portfolio of ${profile.brandName}, video editors in ${LOCATION.city}, ${LOCATION.country}.`,
-    "Watch the film and read about the edit.",
+    `${project.categoryName ?? "A"} project in the portfolio of ${profile.brandName}, a digital marketing agency in ${LOCATION.city}, ${LOCATION.country}.`,
+    "See the work and read how we made it.",
     "Get in touch for a quote.",
   ];
   for (const more of additions) {
@@ -93,10 +94,10 @@ export function projectDescription(project: Project, profile: Profile) {
 const studioId = () => `${env.siteUrl}/#studio`;
 const studioRef = (profile: Profile) => ({ "@type": "Organization", "@id": studioId(), name: profile.brandName, url: env.siteUrl });
 
-// The starter number (+91 98000 00000) must never reach search engines as the studio's phone.
-const realPhone = (phone: string) => (phone && !/0{5}$/.test(phone.replace(/\D/g, "")) ? phone : undefined);
+// The placeholder number (+91 98000 00000) must never reach search engines as the studio's phone.
+const realPhone = (phone: string) => (hasRealWhatsApp && phone && !/0{5}$/.test(phone.replace(/\D/g, "")) ? phone : undefined);
 
-const personId = (index: number) => `${env.siteUrl}/about#editor-${index + 1}`;
+const personId = (index: number) => `${env.siteUrl}/about#founder-${index + 1}`;
 
 export function siteJsonLd(profile: Profile, services: Service[]) {
   return [
@@ -111,22 +112,28 @@ export function siteJsonLd(profile: Profile, services: Service[]) {
     },
     {
       "@context": "https://schema.org",
-      "@type": ["Organization", "ProfessionalService"],
+      // ProfessionalService is a LocalBusiness subtype; both are listed for clarity.
+      "@type": ["LocalBusiness", "ProfessionalService"],
       "@id": studioId(),
       name: profile.brandName,
       description: profile.heroText,
       url: env.siteUrl,
       logo: absoluteUrl("/icons/icon-512.png"),
       image: absoluteUrl("/og/home"),
-      email: profile.email || undefined,
-      telephone: realPhone(profile.phone),
+      email: CONTACT.email || undefined,
+      telephone: realPhone(CONTACT.phone),
       priceRange: PRICE_RANGE ?? undefined,
+      // Street and hours only once the real address is in src/config/contact.ts.
       address: {
         "@type": "PostalAddress",
-        addressLocality: LOCATION.city,
+        streetAddress: hasRealAddress ? CONTACT.address.street : undefined,
+        postalCode: hasRealAddress ? CONTACT.address.postalCode : undefined,
+        addressLocality: CONTACT.address.locality || LOCATION.city,
         addressRegion: LOCATION.region,
         addressCountry: LOCATION.countryCode,
       },
+      openingHours: hasRealAddress ? CONTACT.openingHours : undefined,
+      hasMap: hasRealAddress && CONTACT.mapUrl ? CONTACT.mapUrl : undefined,
       areaServed: [
         { "@type": "City", name: LOCATION.city },
         { "@type": "Country", name: LOCATION.country },
@@ -135,13 +142,13 @@ export function siteJsonLd(profile: Profile, services: Service[]) {
       // schema.org puts serviceType on Service, so each service carries its own.
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: "Video editing services",
+        name: "Digital marketing, website, branding, video and business services",
         itemListElement: services.map((s) => ({
           "@type": "Offer",
           itemOffered: { "@type": "Service", name: s.title, serviceType: s.title },
         })),
       },
-      sameAs: profile.socials.map((s) => s.url).filter(Boolean),
+      sameAs: CONTACT.socials.length ? CONTACT.socials.map((s) => s.url).filter(Boolean) : undefined,
       employee: profile.team.map((m, i) => ({ "@type": "Person", "@id": personId(i), name: m.name, jobTitle: m.role })),
     },
   ];

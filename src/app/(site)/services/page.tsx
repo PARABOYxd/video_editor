@@ -1,23 +1,26 @@
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { PACKAGE_INQUIRY } from "@/config/services";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import JsonLd from "@/components/seo/JsonLd";
 import ServiceIcon from "@/components/services/ServiceIcon";
-import MinimalShootNote from "@/components/services/MinimalShootNote";
+import ServiceTabs from "@/components/services/ServiceTabs";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
 import Section from "@/components/ui/Section";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { getProfile, getProjects, getServices } from "@/lib/content";
 import { pageMetadata, servicesJsonLd } from "@/lib/seo";
-import { serviceDetails } from "@/lib/service-details";
+import { groupPriceLabel, groupServices } from "@/lib/service-details";
 
 export const revalidate = 3600;
 
 export async function generateMetadata() {
   return pageMetadata({
-    title: "Video Editing Services in Pune, India",
-    description: "Video editing services in Pune: YouTube video editing, Instagram Reels, brand films, motion graphics, podcasts and select on-location shoots.",
+    title: "Services: Website Development, SEO, Social Media & Ads in Pune",
+    absolute: true,
+    description:
+      "Website development, SEO, social media marketing, Google & Meta ads, logo design, Reels, YouTube editing, CRM and WhatsApp Business setup in Pune. See what's included.",
     path: "/services",
     og: "services",
   });
@@ -25,139 +28,157 @@ export async function generateMetadata() {
 
 export default async function ServicesPage() {
   const [rows, profile, projects] = await Promise.all([getServices(), getProfile(), getProjects()]);
-  const services = rows.map(serviceDetails);
+  const groups = groupServices(rows);
   const hasWork = (category: string | null) => Boolean(category) && projects.some((p) => p.categorySlug === category);
 
   return (
     <>
-      <JsonLd data={servicesJsonLd(services, profile)} />
+      <JsonLd data={servicesJsonLd(groups.flatMap((g) => g.services), profile)} />
       <Container className="pt-6">
         <Breadcrumbs items={[{ name: "Services", path: "/services" }]} />
         <div className="mt-8">
           <SectionHeader
             as="h1"
-            eyebrow="Services"
-            title="Editing, from footage to final cut."
+            title="Services for small businesses in Pune"
             description={
               <>
-                From short-form Reels to YouTube videos and brand films, editing is our core craft—with select minimal shoots in Pune when needed. See{" "}
-                <Link href="/work" className="tap-target link-u text-ink">
-                  our work
+                Marketing, websites, branding, video and business tools from one team. Take one service, or{" "}
+                <Link href={`/contact?type=${encodeURIComponent(PACKAGE_INQUIRY)}`} className="tap-target link-u text-ink">
+                  ask for a package
                 </Link>{" "}
-                or{" "}
-                <Link href="/about" className="tap-target link-u text-ink">
-                  meet the editors
-                </Link>
-                .
+                that combines a few.
               </>
             }
           />
         </div>
       </Container>
 
-      <Section as="ol" className="pb-0! pt-16!">
-        {services.map((s, i) => (
-          <li key={s.id} id={s.slug} data-service data-reveal className="grid-12 gap-y-8 border-t border-ink py-10 md:py-14">
-            <div className="col-span-12 lg:col-span-5">
-              <div className="flex items-center gap-4">
-                <ServiceIcon slug={s.slug} className="h-7 w-7 text-accent" />
-                <p className="t-meta text-secondary">{String(i + 1).padStart(2, "0")}</p>
-              </div>
-              <h2 className="t-h3 mt-5">{s.title}</h2>
-              <p className="mt-4 max-w-md text-body text-secondary">{s.description}</p>
-              <p className="t-h4 mt-8" data-price>
-                {s.priceLabel}
-              </p>
-              <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5">
-                <Button href={`/contact?type=${encodeURIComponent(s.inquiryType)}`} variant={i === 0 ? "accent" : "primary"} arrow>
-                  Get a quote
-                </Button>
-                {hasWork(s.category) && (
-                  <Button href={`/work?category=${s.category}`} variant="link" arrow>
-                    Related work
-                  </Button>
-                )}
-              </div>
-            </div>
+      {/* The tabs stick (on phones) only while the groups are on screen. */}
+      <div className="mt-8 md:mt-12">
+        <ServiceTabs groups={groups.map(({ group }) => ({ slug: group.slug, title: group.title, tab: group.tab }))} />
 
-            <dl className="col-span-12 grid content-start gap-6 sm:grid-cols-2 lg:col-span-7">
-              {s.included.length > 0 && (
-                <div className="border-t border-line pt-4 sm:col-span-2">
-                  <dt className="t-meta text-secondary">What&apos;s included</dt>
-                  <dd className="mt-3">
-                    <ul className="grid gap-2 sm:grid-cols-2">
-                      {s.included.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-body-sm">
-                          <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-accent" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              )}
-              {(
-                [
-                  ["Deliverables", s.deliverables],
-                  ["Turnaround", s.turnaroundLabel],
-                  ["Suits", s.idealFor],
-                  ["How it works", s.process],
-                ] as const
-              )
-                .filter(([, value]) => value)
-                .map(([label, value]) => (
-                  <div key={label} className="border-t border-line pt-4">
-                    <dt className="t-meta text-secondary">{label}</dt>
-                    <dd className="mt-2 text-body-sm">{value}</dd>
+        {groups.map(({ group, services }, gi) => {
+          const price = groupPriceLabel(group);
+          return (
+            <Section
+              key={group.slug}
+              id={group.slug}
+              bleed
+              aria-labelledby={`${group.slug}-title`}
+              // Lands below the header and the sticky tabs.
+              className={`scroll-mt-32 md:scroll-mt-24 ${gi % 2 === 0 ? "bg-surface" : ""}`}
+              innerClassName="grid-12 gap-y-6 py-10! md:gap-y-10 md:py-section!"
+            >
+              <header data-reveal className="col-span-12 lg:col-span-4">
+                <div className="lg:sticky lg:top-28">
+                  <div className="flex items-center gap-3 lg:block">
+                    <ServiceIcon group={group.slug} className="h-7 w-7 shrink-0 text-brand lg:h-8 lg:w-8" />
+                    <h2 id={`${group.slug}-title`} className="font-display text-h3 leading-h3 font-bold tracking-heading text-balance lg:mt-5 lg:text-h2 lg:leading-h2">
+                      {group.title}
+                    </h2>
                   </div>
-                ))}
-            </dl>
-          </li>
-        ))}
-      </Section>
+                  <p className="mt-3 max-w-md text-body text-secondary lg:mt-4">{group.intro}</p>
+                  {price && <p className="mt-4 text-body font-semibold text-ink">{price}</p>}
+                  <Button
+                    href={`/contact?type=${encodeURIComponent(services[0]?.inquiryType ?? "")}`}
+                    variant="accent"
+                    arrow
+                    className="mt-6 hidden lg:inline-flex"
+                  >
+                    Get a quote
+                  </Button>
+                </div>
+              </header>
 
-      <Container className="pt-10">
-        <MinimalShootNote />
-      </Container>
+              <ul data-reveal-group className="col-span-12 grid gap-3 sm:grid-cols-2 md:gap-4 lg:col-span-8">
+                {services.map((s) => {
+                  const details = (
+                    [
+                      ["How it's different", s.difference],
+                      ["What you get", s.deliverables],
+                      ["Ideal for", s.idealFor],
+                      ["How it works", s.process],
+                      ["Turnaround", s.turnaround],
+                      ["Price", s.priceLabel],
+                    ] as const
+                  ).filter(([, value]) => value);
+                  return (
+                    <li
+                      key={s.id}
+                      id={s.slug}
+                      data-service
+                      className={`flex scroll-mt-32 flex-col rounded-lg p-4 ring-1 ring-line sm:p-6 md:scroll-mt-24 ${gi % 2 === 0 ? "bg-paper" : "bg-surface"}`}
+                    >
+                      <h3 className="font-display text-body-lg font-bold leading-snug text-ink md:text-h4 md:leading-h4 md:font-semibold">{s.title}</h3>
+                      <p className="mt-0.5 text-body text-secondary">{s.tagline}</p>
 
-      <Section aria-labelledby="compare-title">
-        <SectionHeader id="compare-title" eyebrow="Compare" title="Which edit fits?" />
-        {/* Stacks into blocks on phones. Explicit roles keep the table semantics when it does. */}
-        <table role="table" aria-labelledby="compare-title" className="mt-12 block w-full text-left text-body-sm lg:table">
-          <thead role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group">
-            <tr role="row" className="t-meta border-b border-ink text-secondary lg:table-row">
-              {["Service", "Best for", "Format", "Turnaround", "Price"].map((h) => (
-                <th key={h} role="columnheader" scope="col" className="py-4 pr-6 font-normal">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody role="rowgroup" className="block lg:table-row-group">
-            {services.map((s) => (
-              <tr key={s.id} role="row" className="block border-b border-line py-5 lg:table-row lg:py-0">
-                <th role="rowheader" scope="row" className="block pb-3 text-body font-semibold lg:table-cell lg:w-1/5 lg:py-5 lg:pr-6 lg:align-top">
-                  {s.title}
-                </th>
-                {(
-                  [
-                    ["Best for", s.idealFor],
-                    ["Format", s.format],
-                    ["Turnaround", s.turnaroundLabel],
-                    ["Price", s.priceLabel],
-                  ] as const
-                ).map(([label, value]) => (
-                  <td key={label} role="cell" className="grid grid-cols-5 gap-3 py-1.5 lg:table-cell lg:py-5 lg:pr-6 lg:align-top">
-                    <span aria-hidden className="t-meta col-span-2 text-secondary lg:hidden">
-                      {label}
-                    </span>
-                    <span className="col-span-3">{value}</span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                      {s.included.length > 0 && (
+                        <ul className="mt-3 grid gap-1 md:mt-4 md:gap-1.5">
+                          {s.included.slice(0, 4).map((item) => (
+                            <li key={item} className="flex items-start gap-2 text-body leading-snug text-ink">
+                              <Check aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-brand" strokeWidth={2.5} />
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {/* The quote link sits on the summary row, outside <summary> (no links inside a toggle). */}
+                      <div className="relative mt-auto pt-2 md:pt-3">
+                      <Link
+                        href={`/contact?type=${encodeURIComponent(s.inquiryType)}`}
+                        className="absolute left-0 top-2 z-1 inline-flex min-h-11 items-center text-body-sm font-semibold text-accent underline decoration-1 underline-offset-4 md:top-3"
+                      >
+                        Get a quote<span className="sr-only"> for {s.title}</span>
+                      </Link>
+                      <details className="group/details">
+                        <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-body-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+                          See details<span className="sr-only"> of {s.title}</span>
+                          <ChevronDown aria-hidden className="h-4 w-4 transition-transform duration-base group-open/details:rotate-180" />
+                        </summary>
+                        <div className="pb-1 pt-2">
+                          <p className="text-body text-secondary">{s.description}</p>
+                          {details.length > 0 && (
+                            <dl className="mt-3 grid gap-3">
+                              {details.map(([label, value]) => (
+                                <div key={label} className="border-t border-line pt-3">
+                                  <dt className="text-body-sm font-semibold text-ink">{label}</dt>
+                                  <dd className="mt-0.5 text-body text-secondary">{value}</dd>
+                                </div>
+                              ))}
+                            </dl>
+                          )}
+                          {hasWork(s.category) && (
+                            <Button href={`/work?category=${s.category}`} variant="link" className="mt-2">
+                              Related work
+                            </Button>
+                          )}
+                        </div>
+                      </details>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Section>
+          );
+        })}
+      </div>
+
+      <Section aria-labelledby="package-title" className="hidden md:block">
+        <div data-reveal data-tone="dark" className="flex flex-col gap-6 rounded-lg bg-brand p-6 text-on-dark md:flex-row md:items-center md:justify-between md:p-10">
+          <div className="max-w-2xl">
+            <h2 id="package-title" className="t-h3">
+              Need more than one?
+            </h2>
+            <p className="mt-3 text-body text-on-brand-soft">
+              Most businesses do. Tell us where you are and what you want, and we&apos;ll put together one plan and one monthly price.
+            </p>
+          </div>
+          <Button href={`/contact?type=${encodeURIComponent(PACKAGE_INQUIRY)}`} variant="light" arrow className="shrink-0 self-start md:self-center">
+            Ask for a package
+          </Button>
+        </div>
       </Section>
     </>
   );

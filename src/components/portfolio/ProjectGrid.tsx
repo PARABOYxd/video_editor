@@ -104,7 +104,7 @@ function GridView({
                     on ? "bg-ink text-on-dark" : "text-secondary hover:text-ink"
                   }`}
                 >
-                  {c.name} <span className={`font-mono text-caption ${on ? "text-on-dark/75" : ""}`}>{c.count}</span>
+                  {c.name} <span className={`text-label tabular-nums ${on ? "text-on-dark/75" : "text-secondary"}`}>{c.count}</span>
                 </button>
               );
             })}

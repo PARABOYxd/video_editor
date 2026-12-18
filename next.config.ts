@@ -1,4 +1,23 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+
+/**
+ * Canonical URLs, Open Graph and JSON-LD all use the site's own address, so a
+ * production build without one (or with localhost) would publish broken links
+ * to search engines. Stop the build instead, with a clear message.
+ */
+function checkSiteUrl() {
+  const url = process.env.NEXT_PUBLIC_SITE_URL?.trim() || process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (!url) {
+    throw new Error("NEXT_PUBLIC_SITE_URL is not set. Set it to the live address (e.g. https://www.yourdomain.in) before building for production.");
+  }
+  if (/(^|\/\/)(localhost|127\.0\.0\.1|0\.0\.0\.0)([:/]|$)/i.test(url)) {
+    throw new Error(`NEXT_PUBLIC_SITE_URL is "${url}". Use the live address (e.g. https://www.yourdomain.in), not localhost, for a production build.`);
+  }
+  if (/your-domain\.com/i.test(url)) {
+    throw new Error("NEXT_PUBLIC_SITE_URL is still the example value from .env.example. Set it to the live address.");
+  }
+}
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -45,4 +64,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) checkSiteUrl();
+  return nextConfig;
+}

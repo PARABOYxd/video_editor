@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Rytora Studio",
     short_name: "Rytora",
-    description: "Video editing studio in Pune, India, for YouTube videos, Reels, brand films and cinematic travel videos.",
+    description: "Digital marketing agency in Pune: websites, social media, ads, SEO, branding, video and business tools.",
     start_url: "/",
     display: "standalone",
     background_color: THEME.paper,

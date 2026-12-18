@@ -1,4 +1,3 @@
-import ComingSoonCard, { FEW_PROJECTS } from "../portfolio/ComingSoonCard";
 import ProjectCard from "../portfolio/ProjectCard";
 import { isVertical } from "../portfolio/ProjectThumbnail";
 import SectionHeader from "@/components/ui/SectionHeader";
@@ -39,16 +38,15 @@ function layout(shapes: Shape[]): Slot[] {
 
 export default function FeaturedWork({ projects, total }: { projects: Project[]; total: number }) {
   const shown = projects.slice(0, 6);
-  const few = total < FEW_PROJECTS;
+  if (!shown.length) return null;
   const shapes: Shape[] = shown.map((p) => (isVertical(p) ? "tall" : "wide"));
-  const slots = layout(few ? [...shapes, "wide"] : shapes);
+  const slots = layout(shapes);
 
   return (
-    <Section aria-labelledby="selected-work">
+    <Section id="work" aria-labelledby="selected-work">
       <SectionHeader
         id="selected-work"
-        eyebrow="A selection of projects, stories and visual experiments"
-        title="Selected work."
+        title="Recent work"
         cta={total ? { href: "/work", label: `View all projects (${total})` } : undefined}
       />
       <ul data-reveal-group className="grid-12 mt-14 gap-y-16 md:mt-20 md:gap-y-24">
@@ -57,11 +55,6 @@ export default function FeaturedWork({ projects, total }: { projects: Project[];
             <ProjectCard project={p} index={i} sizes={slots[i].sizes} />
           </li>
         ))}
-        {few && (
-          <li className={`col-span-12 self-center ${shown.length ? slots[shown.length].cls : ""}`}>
-            <ComingSoonCard wide={!shown.length} />
-          </li>
-        )}
       </ul>
     </Section>
   );

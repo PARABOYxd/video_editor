@@ -63,7 +63,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
           <Field label="Hero label" name="heroLabel" hint="The small line above the headline.">{input("heroLabel")}</Field>
         </div>
         <div className={wide}>
-          <Field label="Hero headline" name="heroHeadline" hint="The word “every” is set in italic automatically.">{input("heroHeadline")}</Field>
+          <Field label="Hero headline" name="heroHeadline" hint="One clear promise, in sentence case.">{input("heroHeadline")}</Field>
         </div>
         <div className={wide}>
           <Field label="Hero text" name="heroText">{area("heroText", profile.heroText, 2)}</Field>
@@ -109,14 +109,10 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       ))}
 
       <Panel title="Contact">
-        <Field label="Email" name="email">{input("email", { type: "email" })}</Field>
-        <Field label="Phone (as displayed)" name="phone">{input("phone")}</Field>
-        <Field label="WhatsApp number" name="whatsapp" hint="Country code + number, e.g. 919820012345.">{input("whatsapp", { inputMode: "numeric" })}</Field>
-        <div className={wide}>
-          <Field label="Social links" name="socials" hint="One per line as Label | https://link, e.g. Instagram | https://instagram.com/you">
-            {area("socials", profile.socials.map((s) => `${s.label} | ${s.url}`).join("\n"), 4)}
-          </Field>
-        </div>
+        <p className={`${wide} text-body-sm text-secondary`}>
+          Email, phone, WhatsApp, address, hours and social links are set in one place in the code:{" "}
+          <code className="rounded bg-surface px-1.5 py-0.5">src/config/contact.ts</code>. Currently: {profile.email} · {profile.phone}.
+        </p>
       </Panel>
 
       <div className="sticky bottom-0 -mx-1 flex flex-wrap items-center gap-4 bg-paper/95 px-1 py-4 backdrop-blur">

@@ -11,7 +11,7 @@ export type SocialLink = { label: string; url: string };
 export type Profile = {
   brandName: string; // "Rishab Jain & Kunal Gophane"
   shortName: string; // "Rishab & Kunal"
-  roleTitle: string; // "Video Editors"
+  roleTitle: string; // "Digital Marketing & Creative Agency"
   location: string;
   availability: string;
   heroLabel: string;
@@ -105,6 +105,7 @@ export type Inquiry = {
   id: number;
   name: string;
   email: string;
+  phone: string;
   projectType: string;
   budget: string;
   deadline: string;

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { getDb, slugify, type Row } from "./db";
+import { CONTACT } from "@/config/contact";
 import { env } from "./env";
 import { isRetiredMedia, isRetiredProject } from "./retired";
 import { seedCategories, seedProfile, seedServices } from "./seed";
@@ -85,7 +86,15 @@ const PROJECT_SELECT = `
 export const getProfile = cache(async (): Promise<Profile> => {
   const db = await getDb();
   const rows = db ? await db.query<{ value: Profile }>("select value from settings where key = 'profile'") : [];
-  const profile: Profile = { ...seedProfile, ...rows[0]?.value };
+  const profile: Profile = {
+    ...seedProfile,
+    ...rows[0]?.value,
+    // One source for contact details: src/config/contact.ts.
+    email: CONTACT.email,
+    phone: CONTACT.phone,
+    whatsapp: CONTACT.whatsapp,
+    socials: CONTACT.socials.map((s) => ({ ...s })),
+  };
   // No reel, or a withdrawn one, means no showreel at all (poster included).
   const url = (profile.showreelUrl ?? "").trim();
   const hasReel = url !== "" && !isRetiredMedia(url);
@@ -188,6 +197,7 @@ export async function adminGetInquiries(): Promise<Inquiry[]> {
     id: Number(r.id),
     name: String(r.name),
     email: String(r.email),
+    phone: text(r.phone),
     projectType: String(r.project_type ?? ""),
     budget: String(r.budget ?? ""),
     deadline: text(r.deadline),

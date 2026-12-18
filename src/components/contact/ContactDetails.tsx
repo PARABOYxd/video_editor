@@ -1,36 +1,85 @@
-import type { Profile } from "@/lib/types";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import {
+  CONTACT,
+  showPhone,
+  showWhatsApp,
+  telHref,
+  whatsappHref,
+} from "@/config/contact";
+import Button from "@/components/ui/Button";
 
-/** Direct channels beside the form: email, WhatsApp, Instagram and the rest. */
-export default function ContactDetails({ profile }: { profile: Profile }) {
-  const wa = profile.whatsapp
-    ? `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(`Hi ${profile.shortName}, I have a project in mind.`)}`
-    : "";
-  const rows: { label: string; value: string; href: string; external?: boolean }[] = [
-    ...(profile.email ? [{ label: "Email", value: profile.email, href: `mailto:${profile.email}` }] : []),
-    ...(wa ? [{ label: "WhatsApp", value: profile.phone || "Message us", href: wa, external: true }] : []),
-    ...profile.socials.map((s) => ({ label: s.label, value: s.url.replace(/^https?:\/\/(www\.)?/, ""), href: s.url, external: true })),
-  ];
+/** Direct channels beside the form, all from src/config/contact.ts. */
+export default function ContactDetails() {
+  const whatsapp = whatsappHref();
+  const address = [
+    CONTACT.address.street,
+    CONTACT.address.locality,
+    CONTACT.address.city,
+    CONTACT.address.postalCode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const rows = [
+    { icon: Phone, label: showPhone ? CONTACT.phone : "", href: telHref },
+    { icon: Mail, label: CONTACT.email, href: `mailto:${CONTACT.email}` },
+    { icon: MapPin, label: address, href: CONTACT.mapUrl },
+    { icon: Clock, label: CONTACT.hoursLabel, href: "" },
+  ].filter((r) => r.label);
 
   return (
-    <>
-      <dl className="border-t border-ink">
-        {rows.map((r) => (
-          <div key={r.label} className="flex flex-col gap-1 border-b border-line py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-            <dt className="t-meta text-secondary">{r.label}</dt>
-            <dd className="min-w-0 text-body sm:text-right">
-              <a href={r.href} className="tap-target link-u [overflow-wrap:anywhere]" {...(r.external && { target: "_blank", rel: "noopener noreferrer" })}>
-                {r.value}
+    <div className="rounded-lg bg-surface p-6 ring-1 ring-line">
+      {showWhatsApp && (
+        <Button
+          href={whatsapp}
+          {...(whatsapp.startsWith("http") && {
+            target: "_blank",
+            rel: "noopener noreferrer",
+          })}
+          variant="accent"
+          size="lg"
+          icon={<MessageCircle aria-hidden className="h-5 w-5" />}
+          className="w-full"
+        >
+          WhatsApp us
+        </Button>
+      )}
+      <ul className={`${showWhatsApp ? "mt-5" : ""} space-y-1 text-body`}>
+        {rows.map(({ icon: Icon, label, href }) => (
+          <li key={label} className="flex min-h-11 items-center gap-3">
+            <Icon aria-hidden className="h-5 w-5 shrink-0 text-accent" />
+            {href ? (
+              <a
+                href={href}
+                {...(href.startsWith("http") && {
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                })}
+                className="inline-flex min-h-11 items-center link-u [overflow-wrap:anywhere]"
+              >
+                {label}
               </a>
-            </dd>
-          </div>
+            ) : (
+              <span className="text-secondary">{label}</span>
+            )}
+          </li>
         ))}
-      </dl>
-        {profile.availability && (
-          <div className="flex items-center gap-3 py-4 text-body-sm">
-            <span aria-hidden className="h-2 w-2 rounded-full bg-accent" />
-            {profile.availability}
-          </div>
-        )}
-    </>
+      </ul>
+      {CONTACT.socials.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-x-5 border-t border-line pt-3 text-body-sm">
+          {CONTACT.socials.map((s) => (
+            <li key={s.url}>
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center link-u"
+              >
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

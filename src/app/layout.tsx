@@ -1,5 +1,5 @@
+import Script from "next/script";
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { getProfile } from "@/lib/content";
@@ -11,12 +11,9 @@ import { THEME } from "@/config/theme";
 // Fonts are subsets of the Google files, cut down to the weights and widths in
 // use (about 90 KB in place of 280 KB). Licences: src/app/fonts/OFL-*.txt.
 
-// Headings: Archivo, variable 400-700 and 88-100% width.
+// Headings: Archivo, variable 400-700. No italic: the design does not use one.
 const archivo = localFont({
-  src: [
-    { path: "./fonts/archivo.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/archivo-italic.woff2", weight: "400", style: "italic" },
-  ],
+  src: [{ path: "./fonts/archivo.woff2", weight: "400 700", style: "normal" }],
   declarations: [{ prop: "font-stretch", value: "88% 100%" }],
   variable: "--font-archivo",
   display: "swap",
@@ -39,13 +36,11 @@ const rupee = localFont({
   preload: false,
   adjustFontFallback: false,
 });
-// Technical labels: IBM Plex Mono.
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: "400", variable: "--font-plex-mono", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getProfile();
   const title = `${profile.roleTitle} in ${LOCATION.city}, ${LOCATION.country} | ${SITE_NAME}`;
-  const description = `${profile.brandName} is a video editing studio in ${LOCATION.city}, ${LOCATION.country}, for YouTube video editing, Instagram Reels, brand films and cinematic travel videos.`;
+  const description = `${profile.brandName} is a digital marketing agency in ${LOCATION.city}: website development, social media, Google & Meta ads, SEO, branding, video and business automation.`;
   const image = { url: absoluteUrl("/og/home"), ...OG_SIZE, alt: title };
   return {
     metadataBase: new URL(env.siteUrl),
@@ -65,12 +60,16 @@ const FILTER_PENDING = `if(location.pathname==="/work"&&/[?&]category=/.test(loc
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning className={`${archivo.variable} ${dmSans.variable} ${rupee.variable} ${plexMono.variable}`}>
-      <head>
-        {/* Before paint: a shared /work?category= link shows the skeleton, not a flash of every project. */}
-        <script dangerouslySetInnerHTML={{ __html: FILTER_PENDING }} />
-      </head>
-      <body className="min-h-dvh">{children}</body>
+    <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning className={`${archivo.variable} ${dmSans.variable} ${rupee.variable}`}>
+      <body className="min-h-dvh">
+        {children}
+        {/*
+          Before paint: a shared /work?category= link shows the skeleton, not a flash of every project.
+          next/script (beforeInteractive) puts it in the server HTML; a raw <script> in a component
+          makes React warn whenever it renders on the client.
+        */}
+        <Script id="filter-pending" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: FILTER_PENDING }} />
+      </body>
     </html>
   );
 }

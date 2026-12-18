@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import Logo from "./Logo";
 import Button from "@/components/ui/Button";
 import Container from "@/components/ui/Container";
@@ -16,8 +16,6 @@ const NAV = [
 ];
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
-/** Scroll this far in one direction before the header reacts, so jitter doesn't flicker it. */
-const SCROLL_DELTA = 8;
 const STAGGER_START = 120;
 const STAGGER_STEP = 60;
 
@@ -31,37 +29,31 @@ function HomeLink({ onClick }: { onClick?: () => void }) {
   );
 }
 
-export default function Header() {
+/**
+ * Sticky on every screen. On phones: logo and menu only. WhatsApp is the
+ * floating button, so there is one WhatsApp action per screen.
+ */
+export default function Header({ showWork = true }: { showWork?: boolean }) {
+  const nav = showWork ? NAV : NAV.filter((n) => n.href !== "/work");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // On every route change (link taps, back/forward): close the menu, show the header.
+  // On every route change (link taps, back/forward): close the menu.
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setOpen(false);
-    setHidden(false);
   }
 
-  // Hide on scroll down, reveal on scroll up.
+  // A border and blur once the page scrolls under the header.
   useEffect(() => {
-    let last = window.scrollY;
     let frame = 0;
     const update = () => {
       frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const y = Math.max(0, Math.min(window.scrollY, max)); // ignores iOS rubber-banding
-      setScrolled(y > 4);
-      const height = headerRef.current?.offsetHeight ?? 0;
-      if (y <= height) setHidden(false);
-      else if (Math.abs(y - last) < SCROLL_DELTA) return;
-      else setHidden(y > last);
-      last = y;
+      setScrolled(window.scrollY > 4);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -128,22 +120,19 @@ export default function Header() {
   return (
     <>
       <header
-        ref={headerRef}
         data-behind-menu
         data-site-header
-        data-hidden={hidden || undefined}
         data-scrolled={scrolled || undefined}
-        onFocus={() => setHidden(false)}
-        className={`sticky top-0 z-header border-b transition-[translate,background-color,border-color] duration-slow ease-out-soft ${
-          hidden ? "-translate-y-full" : "translate-y-0"
-        } ${scrolled ? "border-line bg-paper/90 backdrop-blur-md" : "border-transparent bg-paper"}`}
+        className={`sticky top-0 z-header border-b transition-[background-color,border-color] duration-slow ease-out-soft ${
+          scrolled ? "border-line bg-surface/90 backdrop-blur-md" : "border-transparent bg-surface"
+        }`}
       >
-        <Container className="flex h-header items-center justify-between gap-8 md:h-header-lg">
+        <Container className="flex h-header items-center justify-between gap-3 md:h-header-lg md:gap-8">
           <HomeLink />
 
           <nav aria-label="Main" className="hidden items-center gap-6 md:flex lg:gap-10">
             <ul className="flex items-center gap-5 lg:gap-8">
-              {NAV.map((n) => {
+              {nav.map((n) => {
                 const isActive = active(n.href);
                 return (
                   <li key={n.href}>
@@ -170,20 +159,16 @@ export default function Header() {
                 );
               })}
             </ul>
-            <Link
-              href="/contact"
-              className={`group inline-flex min-h-11 items-center gap-2 text-body-sm font-medium transition-colors duration-base hover:text-accent-hover ${
-                scrolled ? "text-accent-hover" : "text-accent"
-              }`}
-            >
-              Let&apos;s Talk <span className="arrow" aria-hidden>→</span>
-            </Link>
+            <Button href="/contact" variant="accent" size="sm">
+              Get a free quote
+            </Button>
           </nav>
 
+          <div className="flex items-center gap-1 md:hidden">
           <button
             ref={toggleRef}
             type="button"
-            className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded text-ink transition-colors active:bg-line/60 md:hidden"
+            className="-mr-2.5 flex h-11 w-11 items-center justify-center rounded text-ink transition-colors active:bg-line/60"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label="Open menu"
@@ -191,6 +176,7 @@ export default function Header() {
           >
             <Menu aria-hidden className="h-6 w-6" strokeWidth={1.75} />
           </button>
+          </div>
         </Container>
       </header>
 
@@ -202,7 +188,7 @@ export default function Header() {
         aria-modal="true"
         aria-label="Site menu"
         inert={!open}
-        className={`fixed inset-0 z-overlay flex flex-col bg-paper duration-slow ease-out-soft md:hidden ${
+        className={`fixed inset-0 z-overlay flex flex-col bg-surface duration-slow ease-out-soft md:hidden ${
           // Visibility flips instantly on open (so focus can land) and waits for the fade on close.
           open ? "visible opacity-100 transition-opacity" : "invisible opacity-0 transition-[opacity,visibility]"
         }`}
@@ -226,7 +212,7 @@ export default function Header() {
 
         <nav aria-label="Mobile" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <Container as="ul" className="flex min-h-full flex-col justify-center py-4">
-            {NAV.map((n, i) => {
+            {nav.map((n, i) => {
               const isActive = active(n.href);
               return (
                 <li key={n.href} data-menu-item style={entering(i)} className={`border-b border-line last:border-0 ${entrance}`}>
@@ -238,7 +224,6 @@ export default function Header() {
                       isActive ? "text-accent" : "text-ink active:text-accent"
                     }`}
                   >
-                    <span className={`t-meta w-6 shrink-0 ${isActive ? "text-accent" : "text-secondary"}`}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="t-h2 flex-1">{n.label}</span>
                     {isActive ? (
                       <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-accent" />
@@ -258,17 +243,9 @@ export default function Header() {
 
         <div className="shrink-0 border-t border-line pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
           <Container>
-            <div style={entering(NAV.length)} className={entrance}>
-              <p className="mb-3 text-small text-secondary">Have a project in mind?</p>
-              <Button
-                href="/contact"
-                onClick={close}
-                variant="accent"
-                iconPosition="end"
-                icon={<ArrowRight aria-hidden className="h-4 w-4" strokeWidth={2} />}
-                className="w-full"
-              >
-                Let&apos;s Talk
+            <div style={entering(nav.length)} className={entrance}>
+              <Button href="/contact" onClick={close} variant="accent" size="lg" className="w-full">
+                Get a free quote
               </Button>
             </div>
           </Container>

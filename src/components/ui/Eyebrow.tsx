@@ -2,12 +2,10 @@ import clsx from "clsx";
 
 type Props = React.HTMLAttributes<HTMLElement> & { as?: "p" | "h2"; tone?: "light" | "dark" };
 
-/** Mono label with a short rule, used above headings. */
+/** Small plain label above a heading or a block of facts. Sentence case, no rule. */
 export default function Eyebrow({ as: Tag = "p", tone = "light", className, children, ...props }: Props) {
-  const dark = tone === "dark";
   return (
-    <Tag className={clsx("t-meta flex items-center gap-3", dark ? "text-muted" : "text-secondary", className)} {...props}>
-      <span aria-hidden className={clsx("h-px w-8 shrink-0", dark ? "bg-muted" : "bg-accent")} />
+    <Tag className={clsx("t-meta", tone === "dark" ? "text-muted" : "text-secondary", className)} {...props}>
       {children}
     </Tag>
   );

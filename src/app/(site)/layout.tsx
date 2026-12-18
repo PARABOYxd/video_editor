@@ -6,16 +6,13 @@ import WhatsAppButton from "@/components/layout/WhatsAppButton";
 import CustomCursor from "@/components/motion/CustomCursor";
 import PageTransition from "@/components/motion/PageTransition";
 import ScrollReveal from "@/components/motion/ScrollReveal";
+import { showWhatsApp, whatsappHref } from "@/config/contact";
 import { getProfile, getServices } from "@/lib/content";
+import { hasWork } from "@/lib/work";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [profile, services] = await Promise.all([getProfile(), getServices()]);
-  const chat = profile.whatsapp
-    ? {
-        href: `https://wa.me/${profile.whatsapp}?text=${encodeURIComponent(`Hi ${profile.shortName}, I have a project in mind.`)}`,
-        label: "Chat with us on WhatsApp",
-      }
-    : { href: "/contact", label: "Contact us" };
+  const [profile, services, showWork] = await Promise.all([getProfile(), getServices(), hasWork()]);
+  const whatsapp = whatsappHref();
 
   return (
     <div id="top">
@@ -26,17 +23,18 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
-      <Header />
-      <main id="main" tabIndex={-1} data-behind-menu>
+      <Header showWork={showWork} />
+      {/* Phones: room under the last section so the floating WhatsApp button never sits on its last lines. */}
+      <main id="main" tabIndex={-1} data-behind-menu className="pb-24 md:pb-0">
         {children}
       </main>
-      <HideOnPath path="/contact">
+      <HideOnPath paths={showWork ? ["/", "/contact"] : ["/", "/contact", "/work"]}>
         <div data-behind-menu>
-          <ClosingCTA profile={profile} />
+          <ClosingCTA />
         </div>
       </HideOnPath>
-      <Footer profile={profile} services={services} />
-      <WhatsAppButton {...chat} />
+      <Footer profile={profile} services={services} showWork={showWork} />
+      {showWhatsApp && <WhatsAppButton href={whatsapp} label="Chat with us on WhatsApp" />}
       <ScrollReveal />
       <PageTransition />
       <CustomCursor />

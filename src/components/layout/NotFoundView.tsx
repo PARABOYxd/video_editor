@@ -7,7 +7,7 @@ export default function NotFoundView() {
       code="Error 404"
       title={
         <>
-          Cut from the <em className="t-italic">final</em> edit.
+          We couldn&apos;t find that page.
         </>
       }
       text="This page doesn't exist, or it has moved."

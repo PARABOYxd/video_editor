@@ -22,7 +22,11 @@ function origin(value: string | undefined, fallback: string): string {
 }
 
 export const env = {
-  /** Canonical origin, used for canonical URLs, sitemap, Open Graph and JSON-LD. */
+  /**
+   * Canonical origin, used for canonical URLs, sitemap, Open Graph and JSON-LD.
+   * A production build refuses to run without it (next.config.ts), so the
+   * localhost fallback only ever applies in development.
+   */
   siteUrl: origin(
     process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`),
     "http://localhost:3000"
@@ -42,6 +46,13 @@ export const env = {
   adminPasswordHash: str(process.env.ADMIN_PASSWORD_HASH),
   /** At least 32 random characters. Signs the admin session cookie. */
   sessionSecret: str(process.env.SESSION_SECRET),
+
+  /** Resend API key: emails each new inquiry. Empty turns notifications off. */
+  resendApiKey: str(process.env.RESEND_API_KEY),
+  /** Where inquiry emails go (comma-separated). Defaults to ADMIN_EMAIL. */
+  notifyTo: str(process.env.INQUIRY_NOTIFY_TO),
+  /** Sender, on a domain verified in Resend. The default works only for your own Resend account email. */
+  notifyFrom: str(process.env.INQUIRY_NOTIFY_FROM, "Rytora Studio <onboarding@resend.dev>"),
 
   isVercel: Boolean(process.env.VERCEL),
   isProduction: process.env.NODE_ENV === "production",

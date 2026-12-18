@@ -20,13 +20,8 @@ export default function Logo({ size = "md" }: { size?: "md" | "lg" }) {
   return (
     <span className="inline-flex items-center gap-2.5">
       <LogoMark className={lg ? "h-10 w-10" : "h-8 w-8"} />
-      <span aria-hidden className="flex flex-col leading-none">
-        <span className={`font-display font-semibold uppercase tracking-logo stretch-condensed ${lg ? "text-logo-lg" : "text-logo"}`}>
-          Rytora
-        </span>
-        <span className={`font-mono uppercase tracking-logo-sub text-secondary ${lg ? "mt-1 text-logo-sub-lg" : "mt-0.5 text-logo-sub"}`}>
-          Studio
-        </span>
+      <span aria-hidden className={`font-display font-bold leading-none tracking-tight ${lg ? "text-logo-lg" : "text-logo"}`}>
+        Rytora <span className={`font-medium text-secondary ${lg ? "" : "max-[399px]:hidden"}`}>Studio</span>
       </span>
       <span className="sr-only">Rytora Studio</span>
     </span>

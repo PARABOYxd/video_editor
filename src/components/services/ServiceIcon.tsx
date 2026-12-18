@@ -1,18 +1,15 @@
-import { Clapperboard, Film, Mic, MonitorPlay, Mountain, Scissors, Shapes, Smartphone, Video, type LucideIcon } from "lucide-react";
+import { BarChart3, Clapperboard, Globe, Megaphone, Palette, Sparkles, type LucideIcon } from "lucide-react";
 
-// First match wins; a service added in the admin falls back to scissors.
-const ICONS: [RegExp, LucideIcon][] = [
-  [/social|reel|short/, Smartphone],
-  [/youtube/, MonitorPlay],
-  [/brand|commercial/, Clapperboard],
-  [/cinematic|travel/, Mountain],
-  [/motion/, Shapes],
-  [/podcast/, Mic],
-  [/shoot|camera/, Video],
-  [/wedding|film/, Film],
-];
+// One icon per catalogue group (src/config/services.ts); anything else gets sparkles.
+const ICONS: Record<string, LucideIcon> = {
+  "digital-marketing": Megaphone,
+  "website-and-it-development": Globe,
+  "branding-and-creative-design": Palette,
+  "video-production-and-content": Clapperboard,
+  "business-and-technology-solutions": BarChart3,
+};
 
-export default function ServiceIcon({ slug, className }: { slug: string; className?: string }) {
-  const Icon = ICONS.find(([pattern]) => pattern.test(slug))?.[1] ?? Scissors;
+export default function ServiceIcon({ group, className }: { group: string; className?: string }) {
+  const Icon = ICONS[group] ?? Sparkles;
   return <Icon aria-hidden className={className} strokeWidth={1.5} />;
 }

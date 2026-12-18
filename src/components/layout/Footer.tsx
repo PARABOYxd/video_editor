@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { LOCATION } from "@/config/location";
-import { slugify } from "@/lib/db";
+import { CONTACT, showPhone, showWhatsApp, telHref, whatsappHref } from "@/config/contact";
+import { groupServices } from "@/lib/service-details";
 import type { Profile, Service } from "@/lib/types";
 import Container from "@/components/ui/Container";
 import BackToTop from "./BackToTop";
@@ -14,33 +14,36 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-// 44px tall rows on touch screens; compact on desktop where a pointer is precise.
-const LINK = "inline-flex min-h-11 min-w-11 items-center lg:min-h-9";
+// 44px tall rows on every screen.
+const LINK = "inline-flex min-h-11 min-w-11 items-center";
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <>
-      <p className="t-meta text-secondary">{title}</p>
-      <ul className="mt-2 text-body-sm lg:mt-3">{children}</ul>
+      <p className="text-body-sm font-semibold">{title}</p>
+      <ul className="mt-2 text-body-sm text-secondary">{children}</ul>
     </>
   );
 }
 
-export default function Footer({ profile, services }: { profile: Profile; services: Service[] }) {
+export default function Footer({ profile, services, showWork = true }: { profile: Profile; services: Service[]; showWork?: boolean }) {
+  const nav = showWork ? NAV : NAV.filter((n) => n.href !== "/work");
   return (
     <footer data-behind-menu className="border-t border-line">
       <Container className="grid-12 gap-y-10 py-16">
         <div className="col-span-12 lg:col-span-4">
           <Logo size="lg" />
           <p className="mt-3 max-w-sm text-body-sm text-secondary">{profile.footerBlurb}</p>
-          <p className="t-meta mt-4 text-secondary">
-            {LOCATION.city}, {LOCATION.country}
-          </p>
+          <address className="mt-4 text-body-sm not-italic text-secondary">
+            {[CONTACT.address.street, CONTACT.address.locality, CONTACT.address.city, CONTACT.address.postalCode].filter(Boolean).join(", ")}
+            <br />
+            {CONTACT.hoursLabel}
+          </address>
         </div>
 
         <nav aria-label="Footer" className="col-span-5 md:col-span-3 lg:col-span-2">
           <Column title="Pages">
-            {NAV.map((n) => (
+            {nav.map((n) => (
               <li key={n.href}>
                 <Link href={n.href} prefetch={false} className={LINK}>
                   <span className="link-u">{n.label}</span>
@@ -52,10 +55,10 @@ export default function Footer({ profile, services }: { profile: Profile; servic
 
         <nav aria-label="Services" className="col-span-7 md:col-span-4 lg:col-span-3">
           <Column title="Services">
-            {services.map((s) => (
-              <li key={s.id}>
-                <Link href={`/services#${slugify(s.title)}`} prefetch={false} className={LINK}>
-                  <span className="link-u">{s.title}</span>
+            {groupServices(services).map(({ group }) => (
+              <li key={group.slug}>
+                <Link href={`/services#${group.slug}`} prefetch={false} className={LINK}>
+                  <span className="link-u">{group.title}</span>
                 </Link>
               </li>
             ))}
@@ -72,10 +75,17 @@ export default function Footer({ profile, services }: { profile: Profile; servic
                 </a>
               </li>
             )}
-            {profile.whatsapp && (
+            {showWhatsApp && (
               <li>
-                <a href={`https://wa.me/${profile.whatsapp}`} target="_blank" rel="noopener noreferrer" className={LINK}>
+                <a href={whatsappHref()} {...(whatsappHref().startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className={LINK}>
                   <span className="link-u">WhatsApp</span>
+                </a>
+              </li>
+            )}
+            {showPhone && (
+              <li>
+                <a href={telHref} className={LINK}>
+                  <span className="link-u">{CONTACT.phone}</span>
                 </a>
               </li>
             )}
@@ -91,7 +101,7 @@ export default function Footer({ profile, services }: { profile: Profile; servic
       </Container>
 
       <Container>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line py-5 text-label text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pb-24 pt-5 text-body-sm text-secondary md:py-5">
           <p>
             © {new Date().getFullYear()} {profile.brandName}
           </p>

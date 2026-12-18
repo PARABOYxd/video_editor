@@ -1,41 +1,79 @@
 import type { Profile } from "@/lib/types";
 import Button from "@/components/ui/Button";
-import Eyebrow from "@/components/ui/Eyebrow";
+import Img from "@/components/ui/Img";
 import Section from "@/components/ui/Section";
-import Img from "../ui/Img";
 
-/** Heading and intro beside two offset portraits, each with that editor's focus. */
+/** Who you'll deal with: the two founders and what each of them does. */
 export default function AboutPreview({ profile }: { profile: Profile }) {
   return (
-    <Section id="about" bleed className="border-y border-line bg-surface" innerClassName="grid-12 gap-y-14" aria-labelledby="about-title">
-      <div data-reveal className="col-span-12 md:col-span-6 md:self-center lg:col-span-5">
-        <Eyebrow>About</Eyebrow>
-        <h2 id="about-title" className="t-h2 mt-5">
-          Good editing is <em className="t-italic">more</em> than cutting clips.
+    <Section
+      id="about"
+      bleed
+      className="bg-surface"
+      innerClassName="grid-12 gap-y-10"
+      aria-labelledby="about-title"
+    >
+      <div data-reveal className="col-span-12 lg:col-span-5">
+        <h2 id="about-title" className="t-h2">
+          You&apos;ll work with the founders
         </h2>
-        <p className="t-lead mt-8">{profile.intro}</p>
-        <p className="mt-4 max-w-measure text-body text-secondary">{profile.difference || profile.approach}</p>
-        <Button href="/about" variant="link" arrow className="mt-10">
-          More about us
+        <p className="t-lead mt-5 text-secondary">
+          Two founders who plan, make and run your work themselves. We started
+          as video editors; today we also build websites, run ads and set up the
+          tools behind them.
+        </p>
+        <Button href="/about" variant="link" className="mt-6">
+          Read our story
         </Button>
       </div>
-
-      <div data-reveal-group className="col-span-12 grid grid-cols-2 gap-x-4 md:col-span-6 md:col-start-7 lg:gap-x-6">
-        {profile.team.slice(0, 2).map((m, i) => (
-          <figure key={m.name} className={i === 1 ? "mt-12 md:mt-24" : ""}>
-            <div className="relative aspect-portrait overflow-hidden rounded bg-paper">
-              {m.photoUrl && (
-                <Img src={m.photoUrl} alt={`Portrait of ${m.name}, ${m.role}`} fill sizes="(min-width: 1408px) 300px, (min-width: 768px) 22vw, 44vw" className="object-cover" />
+      <ul
+        data-reveal-group
+        className="col-span-12 grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:col-start-7"
+      >
+        {profile.team.map((m) => (
+          <li
+            key={m.name}
+            className="overflow-hidden rounded-lg bg-paper ring-1 ring-line"
+          >
+            {/* Tablet and up: a large portrait. Phones: a small one beside the name (keeps the page short). */}
+            {m.photoUrl && (
+              <div className="relative hidden aspect-portrait bg-line sm:block">
+                <Img
+                  src={m.photoUrl}
+                  alt={m.name}
+                  fill
+                  sizes="(min-width: 1408px) 330px, (min-width: 1024px) 24vw, 45vw"
+                  className="object-cover"
+                />
+              </div>
+            )}
+            <div className="p-6">
+              <div className="flex items-center gap-4">
+                {m.photoUrl && (
+                  <span className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-line sm:hidden">
+                    <Img
+                      src={m.photoUrl}
+                      alt=""
+                      fill
+                      sizes="80px"
+                      className="object-cover object-top"
+                    />
+                  </span>
+                )}
+                <div className="min-w-0">
+                  <h3 className="t-h4">{m.name}</h3>
+                  <p className="mt-1 text-body-sm font-medium text-brand">
+                    {m.role}
+                  </p>
+                </div>
+              </div>
+              {m.bio && (
+                <p className="mt-4 text-body text-secondary">{m.bio}</p>
               )}
             </div>
-            <figcaption className="mt-3 border-t border-ink pt-3">
-              <span className="block text-body font-medium">{m.name}</span>
-              <span className="t-meta block text-secondary">{m.role}</span>
-              {m.bio && <span className="mt-2 block text-small text-secondary">{m.bio}</span>}
-            </figcaption>
-          </figure>
+          </li>
         ))}
-      </div>
+      </ul>
     </Section>
   );
 }

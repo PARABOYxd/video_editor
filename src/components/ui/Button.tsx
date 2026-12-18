@@ -19,7 +19,10 @@ type Look = {
   size?: keyof typeof SIZE;
   icon?: React.ReactNode;
   iconPosition?: "start" | "end";
-  /** Trailing arrow that nudges on hover; pass a string for another glyph. */
+  /**
+   * Trailing arrow that nudges on hover. Shown only on the primary styles
+   * (accent and light): arrows mark the main action, not every link.
+   */
   arrow?: boolean | string;
 };
 type AsLink = Look & Omit<React.ComponentProps<typeof Link>, keyof Look> & { loading?: never; loadingText?: never };
@@ -44,7 +47,7 @@ export default function Button(props: AsLink | AsButton) {
       {iconPosition === "start" && icon}
       {children}
       {iconPosition === "end" && icon}
-      {arrow && (
+      {arrow && (variant === "accent" || variant === "light") && (
         <span className="arrow" aria-hidden>
           {arrow === true ? "→" : arrow}
         </span>

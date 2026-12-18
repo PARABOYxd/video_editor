@@ -1,0 +1,90 @@
+{
+  "_readme": "Case studies on the home and Work pages. Only entries with \"published\": true appear on the live site, and never one that still contains \"___\". Unpublished entries show in development with a \"Sample\" badge, so you can preview the layout. resultValue is the big number on the card (e.g. \"3.2x\", \"₹42\", \"180+\"); resultLabel says what it measures (e.g. \"more enquiries in 90 days\"). Put images in public/work/ (4:3, at least 1200x900). services must use the exact service titles from the Services page. No published entries: the section is hidden.",
+  "items": [
+    {
+      "published": false,
+      "title": "Website and Google listing for a neighbourhood bakery",
+      "client": "Sample client: bakery",
+      "industry": "Food & bakery · Baner",
+      "services": [
+        "Business Website Development",
+        "Google Business Profile Management"
+      ],
+      "resultValue": "___",
+      "resultLabel": "online orders a month through WhatsApp",
+      "image": "/work/samples/website-bakery.jpg",
+      "imageAlt": "Sample bakery website home page with an Order on WhatsApp button"
+    },
+    {
+      "published": false,
+      "title": "Lead ads for a dental clinic",
+      "client": "Sample client: dental clinic",
+      "industry": "Healthcare · Kothrud",
+      "services": [
+        "Google Ads & Meta Ads",
+        "Lead Generation"
+      ],
+      "resultValue": "₹___",
+      "resultLabel": "per lead, ___ appointment requests",
+      "image": "/work/samples/ads-clinic.jpg",
+      "imageAlt": "Sample Instagram ad for a dental clinic on a phone, with lead and cost figures"
+    },
+    {
+      "published": false,
+      "title": "Instagram content for a clothing label",
+      "client": "Sample client: clothing label",
+      "industry": "Fashion · Pune",
+      "services": [
+        "Social Media Management",
+        "Instagram Reels Creation"
+      ],
+      "resultValue": "___",
+      "resultLabel": "new followers in ___ months",
+      "image": "/work/samples/social-fashion.jpg",
+      "imageAlt": "Sample Instagram profile grid for a clothing label"
+    },
+    {
+      "published": false,
+      "title": "Landing page for a housing project",
+      "client": "Sample client: real estate developer",
+      "industry": "Real estate · Wakad",
+      "services": [
+        "Landing Page Development",
+        "Google Ads & Meta Ads"
+      ],
+      "resultValue": "___",
+      "resultLabel": "site-visit bookings in the first month",
+      "image": "/work/samples/landing-realestate.jpg",
+      "imageAlt": "Sample landing page for a housing project with a price-list form"
+    },
+    {
+      "published": false,
+      "title": "Brand identity for a new café",
+      "client": "Sample client: café",
+      "industry": "Food & beverage · Koregaon Park",
+      "services": [
+        "Logo Design",
+        "Brand Identity Design",
+        "Business Card Design"
+      ],
+      "resultValue": "___",
+      "resultLabel": "more walk-ins after the rebrand",
+      "image": "/work/samples/brand-cafe.jpg",
+      "imageAlt": "Sample café brand board with logo, colours, type and printed items"
+    },
+    {
+      "published": false,
+      "title": "Sales dashboard for a distributor",
+      "client": "Sample client: FMCG distributor",
+      "industry": "Distribution · Hadapsar",
+      "services": [
+        "Excel Dashboard Development",
+        "Business Automation"
+      ],
+      "resultValue": "___",
+      "resultLabel": "hours a week saved on reports",
+      "image": "/work/samples/dashboard-distributor.jpg",
+      "imageAlt": "Sample sales dashboard with totals, a bar chart and a donut chart"
+    }
+  ]
+}

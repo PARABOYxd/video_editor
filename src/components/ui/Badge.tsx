@@ -3,9 +3,9 @@ import clsx from "clsx";
 const VARIANT = {
   outline: "border border-line bg-surface text-label",
   /** On top of stills and video. */
-  overlay: "bg-scrim/70 font-mono text-caption uppercase tracking-label text-on-dark backdrop-blur-sm",
+  overlay: "bg-scrim/70 text-label font-medium text-on-dark backdrop-blur-sm",
   /** Facts on project cards. */
-  meta: "border border-line font-mono text-caption uppercase tracking-label text-ink",
+  meta: "border border-line text-label font-medium text-ink",
   accent: "bg-accent text-caption text-on-dark",
   warning: "bg-warning-soft text-caption text-warning",
 } as const;

@@ -1,34 +1,45 @@
 @import "tailwindcss";
 
 /*
- * Design system: editorial / cinematic.
- * Warm off-white dominates, black carries hierarchy, rust appears rarely.
+ * Design system: a bold local agency.
+ * White and cool off-white sections, broken up by solid colour blocks in
+ * deep rust (brand) and near-black. One brand colour, rust, everywhere:
+ * buttons, highlights, numbers. Sentence case everywhere: one
+ * display face (Archivo) for headings, one body face (DM Sans) for the rest.
  *
  * Every colour, size, radius, shadow, layer and timing is defined here.
  * Components use the tokens (text-small, bg-surface, duration-base, z-header),
  * never raw values.
  *
  * Contrast on paper (WCAG AA needs 4.5:1 for body text):
- *   ink       16:1    primary text
- *   secondary 4.85:1  secondary text, safe at any size
- *   muted     2.8:1   decoration only on paper; text only on `media` (6:1)
+ *   ink       18:1    primary text
+ *   secondary 11.9:1  secondary and card text (#333)
+ *   muted     decoration on paper; text on media (8:1)
+ *   brand     white text on brand: 7.2:1
  */
 @theme static {
   /* Colour: surfaces */
-  --color-paper: #f5f3ee;
+  --color-paper: #f4f5f7;
   --color-surface: #ffffff;
-  --color-media: #111111;
+  --color-media: #0e0e10;
   --color-scrim: #000000;
   /* Colour: text */
-  --color-ink: #171717;
-  --color-secondary: #6e6a64;
-  --color-muted: #96918a;
+  --color-ink: #0e0e10;
+  --color-secondary: #333333;
+  --color-muted: #a4a7ae; /* text on media and brand-deep only */
   --color-on-dark: #ffffff;
   /* Colour: lines and brand */
-  --color-line: #d8d4cc;
-  --color-control: #85807a; /* input borders: WCAG 1.4.11 wants 3:1 */
+  --color-line: #dfe1e6;
+  --color-control: #7a7d85; /* input borders: WCAG 1.4.11 wants 3:1 */
   --color-accent: #a64d32;
   --color-accent-hover: #873d29;
+  --color-accent-on-dark: #f0a07e; /* rust that reads on media: 8:1 */
+  /* One brand colour: rust. `brand` is its deep shade, for colour blocks and
+     big numbers (white on it: 7.2:1); `accent` is for buttons. */
+  --color-brand: #8f3f27;
+  --color-brand-deep: #742f1c;
+  --color-brand-soft: #f8ece6;
+  --color-on-brand-soft: #f5d3c4; /* secondary text on brand: 5.2:1 */
   /* Colour: status */
   --color-danger: #b42318;
   --color-success: #047857;
@@ -39,14 +50,14 @@
   /* Fonts (loaded with next/font in layout.tsx) */
   --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   --font-sans: var(--font-rupee), var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Type: fluid from 360 to 1440px. The rem part keeps browser zoom working. */
-  --text-display: clamp(2.625rem, 1.5rem + 5vw, 6rem);
-  --text-h1: clamp(2.625rem, 1.75rem + 3.889vw, 5.25rem);
-  --text-h2: clamp(2.125rem, 1.5rem + 2.778vw, 4rem);
-  --text-h3: clamp(1.5rem, 1.25rem + 1.111vw, 2.25rem);
-  --text-h4: clamp(1.375rem, 1.25rem + 0.556vw, 1.75rem);
+  --text-display: clamp(2.375rem, 1.6rem + 3.444vw, 4.5rem);
+  --text-h1: clamp(2.25rem, 1.65rem + 2.667vw, 4rem);
+  --text-h2: clamp(1.875rem, 1.45rem + 1.889vw, 3.125rem);
+  --text-h3: clamp(1.375rem, 1.2rem + 0.778vw, 1.875rem);
+  --text-h4: clamp(1.1875rem, 1.125rem + 0.278vw, 1.375rem);
   --text-statement: clamp(1.625rem, 1.333rem + 1.296vw, 2.5rem);
   --text-quote: clamp(1.375rem, 1.208rem + 0.741vw, 1.875rem);
   --text-lead: clamp(1rem, 0.958rem + 0.185vw, 1.125rem);
@@ -75,17 +86,16 @@
   --text-logo-sub-lg: 0.625rem;
 
   /* Line height and tracking: tighter as type gets larger */
-  --leading-display: 0.98;
-  --leading-h1: 1;
-  --leading-h2: 1.05;
+  --leading-display: 1.04;
+  --leading-h1: 1.06;
+  --leading-h2: 1.1;
   --leading-h3: 1.1;
   --leading-h4: 1.15;
   --leading-statement: 1.2;
   --leading-quote: 1.3;
-  --tracking-display: -0.02em;
-  --tracking-heading: -0.015em;
+  --tracking-display: -0.03em;
+  --tracking-heading: -0.025em;
   --tracking-title: -0.01em;
-  --tracking-italic: -0.03em;
   --tracking-label: 0.08em;
   --tracking-logo: 0.04em;
   --tracking-logo-sub: 0.32em;
@@ -110,9 +120,9 @@
   --container-measure: 65ch;
   --container-player: 80rem;
   --container-reel: 26.25rem;
-  --container-headline-sm: 12ch;
-  --container-headline: 13ch;
-  --container-headline-lg: 15ch;
+  --container-headline-sm: 14ch;
+  --container-headline: 18ch;
+  --container-headline-lg: 20ch;
 
   /* Media shapes */
   --aspect-ultrawide: 21 / 9;
@@ -237,10 +247,6 @@
   .t-h3 {
     font-family: var(--font-display);
     font-weight: 700;
-    font-stretch: 88%;
-    text-transform: uppercase;
-    /* Condensed caps with tight tracking swallow the word space. */
-    word-spacing: 0.1em;
     text-wrap: balance;
   }
   .t-display {
@@ -283,13 +289,9 @@
     font-size: var(--text-quote);
     line-height: var(--leading-quote);
   }
-  /* Editorial italic, used sparingly inside headings */
-  .t-italic {
-    font-style: italic;
-    font-weight: 400;
-    font-stretch: 100%;
-    text-transform: none;
-    letter-spacing: var(--tracking-italic);
+  /* Highlight inside a heading: brand colour, same weight and style. */
+  .t-accent {
+    color: var(--color-accent);
   }
   .t-lead {
     max-width: var(--container-measure);
@@ -301,12 +303,11 @@
     font-size: var(--text-body-lg);
     line-height: var(--text-body-lg--line-height);
   }
+  /* Small label: plain sans, sentence case. */
   .t-meta {
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    line-height: var(--text-caption--line-height);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    font-weight: 500;
   }
 
   /* Buttons: use <Button>, not these classes directly */
@@ -319,11 +320,10 @@
     padding: 0 calc(var(--spacing) * 5.5);
     border-radius: var(--radius);
     font-family: var(--font-sans);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-size: var(--text-body-sm);
+    line-height: 1.3;
+    font-weight: 600;
+    text-align: center;
     transition-property: background-color, color, border-color;
     transition-duration: var(--transition-duration-base);
   }
@@ -333,8 +333,8 @@
   }
   .btn-lg {
     min-height: var(--spacing-control-lg);
-    padding-inline: calc(var(--spacing) * 8);
-    font-size: var(--text-small);
+    padding-inline: calc(var(--spacing) * 7);
+    font-size: var(--text-body);
   }
   .btn:disabled {
     opacity: 0.65;
@@ -388,9 +388,7 @@
     color: var(--color-ink);
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-weight: 600;
     transition-property: background-color, color;
     transition-duration: var(--transition-duration-base);
   }
@@ -415,13 +413,13 @@
     display: inline-flex;
     align-items: center;
     gap: calc(var(--spacing) * 2);
-    font-size: var(--text-label);
-    line-height: var(--text-label--line-height);
-    font-weight: 500;
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
-    border-bottom: 1px solid currentColor;
-    padding-block: var(--spacing);
+    min-height: var(--spacing-touch);
+    font-size: var(--text-body-sm);
+    line-height: var(--text-body-sm--line-height);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
   }
   /* Invisible hit area: grows the tap target to 44px+ without moving the underline. */
   .link-arrow::after,
@@ -548,27 +546,24 @@
     outline-offset: 0;
   }
 
+  /* Swipeable row of cards on phones (case studies, reels). Snaps to each card;
+     the padding keeps the first card in line with the page gutter. */
+  .snap-row {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--spacing-gutter);
+    scrollbar-width: none;
+    padding-bottom: calc(var(--spacing) * 2);
+  }
+  .snap-row::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Homepage */
   .hero-word {
     display: inline-block;
     animation: hero-word 800ms var(--ease-out-soft) backwards;
-  }
-  .status-dot {
-    animation: status-pulse 2s ease-in-out 2;
-  }
-  .scroll-cue {
-    position: relative;
-    width: 1px;
-    height: calc(var(--spacing) * 10);
-    overflow: hidden;
-    background: var(--color-line);
-  }
-  .scroll-cue::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--color-accent);
-    animation: scroll-cue 1.4s var(--ease-out-soft) 3;
   }
   .marquee {
     position: relative;
@@ -628,10 +623,8 @@
     border-radius: 50%;
     background: var(--color-accent);
     color: var(--color-on-dark);
-    font-family: var(--font-mono);
-    font-size: var(--text-caption);
-    letter-spacing: var(--tracking-label);
-    text-transform: uppercase;
+    font-size: var(--text-label);
+    font-weight: 600;
     box-shadow: var(--shadow-float);
     scale: 0.6;
     opacity: 0;
@@ -657,19 +650,6 @@
   from {
     opacity: 0.01;
     translate: 0 0.35em;
-  }
-}
-@keyframes status-pulse {
-  50% {
-    opacity: 0.35;
-  }
-}
-@keyframes scroll-cue {
-  from {
-    translate: 0 -100%;
-  }
-  to {
-    translate: 0 100%;
   }
 }
 @keyframes marquee {
@@ -723,8 +703,6 @@
   /* Delayed keyframes would still hold their first frame. */
   .hero-word,
   .filter-item,
-  .status-dot,
-  .scroll-cue::after,
   .skeleton,
   .marquee-track {
     animation: none !important;

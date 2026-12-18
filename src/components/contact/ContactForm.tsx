@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { submitInquiry, type InquiryState } from "@/app/actions/inquiry";
-import { BUDGETS, INQUIRY_FIELDS, INQUIRY_TYPES, readInquiry, todayInIndia, validateInquiry, type InquiryErrors, type InquiryField } from "@/lib/inquiry";
+import { Plus } from "lucide-react";
+import { BUDGETS, INQUIRY_FIELDS, INQUIRY_GROUPS, INQUIRY_TYPES, REQUIRED_FIELDS, readInquiry, todayInIndia, validateInquiry, type InquiryErrors, type InquiryField } from "@/lib/inquiry";
 import { useFormAction } from "../useFormAction";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -11,6 +12,8 @@ const initial: InquiryState = { status: "idle" };
 const noSubscribe = () => () => {};
 
 /**
+ * Three required fields (name, phone, service); email and message optional;
+ * budget, deadline and a link behind "Add more details".
  * Checked in the browser with the same rules as the server action. Errors sit
  * next to their field, clear as you fix them, and what you typed is kept.
  */
@@ -21,6 +24,7 @@ export default function ContactForm({ defaultType = "" }: { defaultType?: string
   const send = useFormAction(action);
   const form = useRef<HTMLFormElement>(null);
   const done = useRef<HTMLHeadingElement>(null);
+  const more = useRef<HTMLDetailsElement>(null);
   // Only after hydration: a statically cached "today" would go stale.
   const today = useSyncExternalStore(noSubscribe, todayInIndia, () => "");
 
@@ -30,6 +34,8 @@ export default function ContactForm({ defaultType = "" }: { defaultType?: string
 
   const focusFirst = (errors: InquiryErrors) => {
     const name = INQUIRY_FIELDS.find((field) => errors[field]);
+    // An error in a hidden field: open "Add more details" first.
+    if (name && more.current?.querySelector(`[name="${name}"]`)) more.current.open = true;
     if (name) form.current?.querySelector<HTMLElement>(`[name="${name}"]`)?.focus();
   };
 
@@ -61,7 +67,7 @@ export default function ContactForm({ defaultType = "" }: { defaultType?: string
   if (state.status === "success") {
     return (
       <Card role="status" variant="strong" padding="lg">
-        <p className="t-meta text-accent">Inquiry sent</p>
+        <p className="t-meta text-accent-hover">Enquiry sent</p>
         <h2 ref={done} tabIndex={-1} className="t-h2 mt-4 outline-none">
           Thank you.
         </h2>
@@ -70,10 +76,10 @@ export default function ContactForm({ defaultType = "" }: { defaultType?: string
     );
   }
 
-  const field = (name: InquiryField, required = true) => ({
+  const field = (name: InquiryField) => ({
     id: `f-${name}`,
     name,
-    required,
+    required: REQUIRED_FIELDS.includes(name),
     "aria-invalid": err[name] ? true : undefined,
     "aria-describedby": err[name] ? `e-${name}` : undefined,
   });
@@ -86,7 +92,7 @@ export default function ContactForm({ defaultType = "" }: { defaultType?: string
   const optional = <span className="font-normal text-secondary">(optional)</span>;
 
   return (
-    <form ref={form} onSubmit={onSubmit} onChange={onChange} noValidate data-hide-fab className="grid gap-6 sm:grid-cols-2">
+    <form ref={form} onSubmit={onSubmit} onChange={onChange} noValidate data-hide-fab className="grid gap-5 rounded-lg bg-surface p-5 ring-1 ring-line sm:grid-cols-2 sm:gap-6 md:p-8">
       {/* Honeypot: hidden from people, tempting to bots. Not named like anything autofill knows. */}
       <div aria-hidden className="sr-only">
         <label htmlFor="f-extra">Leave this field empty</label>
@@ -94,61 +100,89 @@ export default function ContactForm({ defaultType = "" }: { defaultType?: string
       </div>
 
       <div>
-        <label htmlFor="f-name" className="field-label">Full name</label>
+        <label htmlFor="f-name" className="field-label">Your name</label>
         <input {...field("name")} className="field-input" autoComplete="name" maxLength={100} defaultValue={v.name} />
         {error("name")}
       </div>
       <div>
-        <label htmlFor="f-email" className="field-label">Email address</label>
-        <input {...field("email")} type="email" inputMode="email" className="field-input" autoComplete="email" maxLength={200} defaultValue={v.email} />
-        {error("email")}
+        <label htmlFor="f-phone" className="field-label">Phone / WhatsApp</label>
+        <input {...field("phone")} type="tel" inputMode="tel" className="field-input" autoComplete="tel" maxLength={20} placeholder="98200 12345" defaultValue={v.phone} />
+        {error("phone")}
       </div>
-      <div>
-        <label htmlFor="f-projectType" className="field-label">Project type</label>
+      <div className="sm:col-span-2">
+        <label htmlFor="f-projectType" className="field-label">Service you need</label>
         <select key={type} {...field("projectType")} className="field-input" defaultValue={type}>
           <option value="" disabled>Choose one</option>
-          {INQUIRY_TYPES.map((t) => (
-            <option key={t}>{t}</option>
+          {INQUIRY_GROUPS.map((g) => (
+            <optgroup key={g.label} label={g.label}>
+              {g.options.map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </optgroup>
           ))}
         </select>
         {error("projectType")}
       </div>
-      <div>
-        <label htmlFor="f-budget" className="field-label">Budget range</label>
-        <select {...field("budget")} className="field-input" defaultValue={v.budget ?? ""}>
-          <option value="" disabled>Choose one</option>
-          {BUDGETS.map((b) => (
-            <option key={b}>{b}</option>
-          ))}
-        </select>
-        {error("budget")}
-      </div>
-      <div className="min-w-0">
-        <label htmlFor="f-deadline" className="field-label">Deadline {optional}</label>
-        <input {...field("deadline", false)} type="date" min={today || undefined} className="field-input min-w-0 appearance-none" defaultValue={v.deadline} />
-        {error("deadline")}
-      </div>
-      <div className="min-w-0">
-        <label htmlFor="f-reference" className="field-label">Reference link {optional}</label>
-        <input {...field("reference", false)} type="url" inputMode="url" maxLength={500} placeholder="https://" className="field-input" defaultValue={v.reference} />
-        {error("reference")}
+      <div className="sm:col-span-2">
+        <label htmlFor="f-email" className="field-label">Email {optional}</label>
+        <input {...field("email")} type="email" inputMode="email" className="field-input" autoComplete="email" maxLength={200} defaultValue={v.email} />
+        {error("email")}
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor="f-message" className="field-label">Message</label>
+        <label htmlFor="f-message" className="field-label">Message {optional}</label>
         <textarea
           {...field("message")}
-          rows={6}
+          rows={4}
           maxLength={4000}
           className="field-input resize-y"
-          placeholder="What are you making, do you already have footage (or need a minimal shoot in Pune), and where will it be published?"
+          placeholder="What does your business do, and what do you need help with?"
           defaultValue={v.message}
         />
         {error("message")}
       </div>
 
+      <details ref={more} className="group/more sm:col-span-2" open={Boolean(v.budget || v.deadline || v.reference) || undefined}>
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-body-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
+          <Plus aria-hidden className="h-4 w-4 transition-transform duration-base group-open/more:rotate-45" />
+          Add more details {optional}
+        </summary>
+        <div className="mt-3 grid gap-5 sm:grid-cols-2 sm:gap-6">
+          <div>
+            <label htmlFor="f-budget" className="field-label">Budget range {optional}</label>
+            <select {...field("budget")} className="field-input" defaultValue={v.budget ?? ""}>
+              <option value="">Not sure / skip</option>
+              {BUDGETS.filter((b) => b !== "Not sure yet").map((b) => (
+                <option key={b}>{b}</option>
+              ))}
+            </select>
+            {error("budget")}
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="f-deadline" className="field-label">Deadline {optional}</label>
+            <input {...field("deadline")} type="date" min={today || undefined} className="field-input min-w-0 appearance-none" defaultValue={v.deadline} />
+            {error("deadline")}
+          </div>
+          <div className="min-w-0 sm:col-span-2">
+            <label htmlFor="f-reference" className="field-label">Your website or Instagram {optional}</label>
+            <input
+              {...field("reference")}
+              type="text"
+              inputMode="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={500}
+              placeholder="instagram.com/yourbrand"
+              className="field-input"
+              defaultValue={v.reference}
+            />
+            {error("reference")}
+          </div>
+        </div>
+      </details>
+
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4 sm:col-span-2">
-        <Button type="submit" variant="accent" arrow loading={pending} loadingText="Sending…" className="w-full sm:w-auto">
-          Send inquiry
+        <Button type="submit" variant="accent" size="lg" arrow loading={pending} loadingText="Sending…" className="w-full sm:w-auto">
+          Send enquiry
         </Button>
         {!pending && state.status === "error" && state.message && !local && (
           <p role="alert" data-form-error className="text-small text-danger">

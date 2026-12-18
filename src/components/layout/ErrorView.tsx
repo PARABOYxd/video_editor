@@ -13,7 +13,7 @@ export default function ErrorView({ error, retry }: { error: unknown; retry: () 
     <section className="container-site flex min-h-[70dvh] flex-col justify-center py-24">
       <p className="t-meta text-secondary">Something went wrong</p>
       <h1 className="t-display mt-6 max-w-headline">
-        We lost the <em className="t-italic">signal.</em>
+        Something went wrong.
       </h1>
       <p className="t-lead mt-6 text-secondary">That didn&apos;t load. Try again, or head back to the homepage.</p>
       <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
