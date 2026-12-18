@@ -1,4 +1,3 @@
-import Script from "next/script";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -61,15 +60,11 @@ const FILTER_PENDING = `if(location.pathname==="/work"&&/[?&]category=/.test(loc
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-IN" data-scroll-behavior="smooth" suppressHydrationWarning className={`${archivo.variable} ${dmSans.variable} ${rupee.variable}`}>
-      <body className="min-h-dvh">
-        {children}
-        {/*
-          Before paint: a shared /work?category= link shows the skeleton, not a flash of every project.
-          next/script (beforeInteractive) puts it in the server HTML; a raw <script> in a component
-          makes React warn whenever it renders on the client.
-        */}
-        <Script id="filter-pending" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: FILTER_PENDING }} />
-      </body>
+      <head>
+        {/* Before paint: a shared /work?category= link shows the skeleton, not a flash of every project. */}
+        <script dangerouslySetInnerHTML={{ __html: FILTER_PENDING }} />
+      </head>
+      <body className="min-h-dvh">{children}</body>
     </html>
   );
 }
